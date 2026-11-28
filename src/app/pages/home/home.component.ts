@@ -59,10 +59,10 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   ];
 
   // ── Frame Sequence Constants ───────────────────────────────────
-  // 116 frames of clean, forward-walking sequence facing directly toward camera (straight walk)
-  readonly TOTAL_FRAMES = 116;
+  // 580 frames of complete cinematic sequence from portfolio_main.mp4 (24.17s)
+  readonly TOTAL_FRAMES = 580;
   readonly VIDEO_SRC = '/videos/portfolio_main.mp4';
-  videoDuration = 4.833333; // Default fallback in seconds
+  videoDuration = 24.17; // Full video duration in seconds
   private videoMetadataLoader: HTMLVideoElement | null = null;
   private resizeHandler: (() => void) | null = null;
   private readonly CANVAS_WIDTH = 1920;
@@ -214,9 +214,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 900;
     const duration = (this.videoDuration && isFinite(this.videoDuration) && this.videoDuration > 0)
       ? this.videoDuration
-      : 4.833333;
-    // Map video duration dynamically to scroll distance (minimum 2.2x viewport height, scaled to duration)
-    return Math.round(Math.max(vh * 2.2, duration * 500));
+      : 24.17;
+    // Map video duration dynamically to scroll distance (scaled comfortably to full video sequence)
+    return Math.round(Math.max(vh * 2.5, duration * 200));
   }
 
   // ── Prepare Elements Initial Hidden State ───────────────────────
@@ -567,7 +567,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   }
 
   // ── Preload Buffer Window Around Active Scroll Position ─────────
-  private preloadWindow(center: number, before = 4, after = 10): void {
+  private preloadWindow(center: number, before = 6, after = 14): void {
     const start = Math.max(0, center - before);
     const end = Math.min(this.TOTAL_FRAMES - 1, center + after);
     for (let i = start; i <= end; i++) {
@@ -579,24 +579,24 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   // ── Progressive Frame Loading Strategy ─────────────────────────
   private startProgressiveLoading(): void {
-    // Phase 1: Rapidly load first 30 frames for immediate smooth scroll start
+    // Phase 1: Rapidly load first 40 frames for immediate smooth scroll start
     const initialBatch: Promise<HTMLImageElement>[] = [];
-    for (let i = 1; i < Math.min(30, this.TOTAL_FRAMES); i++) {
+    for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
       initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
     }
 
     Promise.all(initialBatch).then(() => {
       if (this.destroyed) return;
 
-      // Phase 2: Concurrent streaming of all remaining frames (concurrency 8)
+      // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
       const remainingIndices: number[] = [];
-      for (let i = 30; i < this.TOTAL_FRAMES; i++) {
+      for (let i = 40; i < this.TOTAL_FRAMES; i++) {
         if (!this.loadedIndices.has(i)) {
           remainingIndices.push(i);
         }
       }
 
-      const CONCURRENCY = 8;
+      const CONCURRENCY = 10;
       let pointer = 0;
 
       const loadNext = () => {
