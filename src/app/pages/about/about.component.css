@@ -228,8 +228,8 @@
   padding: 2.2rem 1.8rem;
   backdrop-filter: blur(14px);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.35s ease,
-              box-shadow 0.35s ease;
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
   overflow: hidden;
 }
 
@@ -237,7 +237,7 @@
   transform: translateY(-4px);
   border-color: rgba(214, 180, 119, 0.4);
   box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.8),
-              0 0 28px rgba(6, 77, 64, 0.25);
+    0 0 28px rgba(6, 77, 64, 0.25);
 }
 
 .stat-glow-aura {
@@ -416,7 +416,7 @@
   padding: 14px;
   backdrop-filter: blur(16px);
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9),
-              0 0 35px rgba(6, 77, 64, 0.2);
+    0 0 35px rgba(6, 77, 64, 0.2);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
 }
 
@@ -486,10 +486,13 @@
 }
 
 @keyframes pulse-ring {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     box-shadow: 0 0 8px #10B981;
   }
+
   50% {
     transform: scale(1.25);
     box-shadow: 0 0 16px #10B981, 0 0 24px rgba(16, 185, 129, 0.6);
@@ -571,8 +574,13 @@
 }
 
 @keyframes float-chip {
-  0% { transform: translateY(0px) rotate(0deg); }
-  100% { transform: translateY(-8px) rotate(1deg); }
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  100% {
+    transform: translateY(-8px) rotate(1deg);
+  }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -745,7 +753,7 @@
   transform: translateY(-4px);
   border-color: rgba(214, 180, 119, 0.38);
   box-shadow: 0 24px 55px -10px rgba(0, 0, 0, 0.8),
-              0 0 28px rgba(6, 77, 64, 0.2);
+    0 0 28px rgba(6, 77, 64, 0.2);
 }
 
 .milestone-article--current .milestone-content-card {
@@ -901,7 +909,7 @@
 .tech-domain-card:focus-visible {
   border-color: rgba(214, 180, 119, 0.38);
   box-shadow: 0 24px 55px -10px rgba(0, 0, 0, 0.75),
-              0 0 30px rgba(6, 77, 64, 0.2);
+    0 0 30px rgba(6, 77, 64, 0.2);
 }
 
 .card-glass-specular {
@@ -1012,7 +1020,7 @@
   padding: 5rem 2rem;
   overflow: hidden;
   box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.9),
-              0 0 40px rgba(6, 77, 64, 0.25);
+    0 0 40px rgba(6, 77, 64, 0.25);
   backdrop-filter: blur(18px);
 }
 
@@ -1180,7 +1188,8 @@
   }
 
   .orbital-chip {
-    display: none; /* Hide orbitals on mobile to avoid overflow */
+    display: none;
+    /* Hide orbitals on mobile to avoid overflow */
   }
 }
 

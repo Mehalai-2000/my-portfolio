@@ -79,139 +79,139 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
     }
   ];
 
-constructor(
-  private zone: NgZone,
-  @Inject(PLATFORM_ID) platformId: object
-) {
-  this.isBrowser = isPlatformBrowser(platformId);
-}
+  constructor(
+    private zone: NgZone,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
-ngAfterViewInit(): void {
-  if(!this.isBrowser) return;
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
 
-  this.zone.runOutsideAngular(() => {
-    setTimeout(() => {
-      this.initProjectAnimations();
-    }, 100);
-  });
-}
+    this.zone.runOutsideAngular(() => {
+      setTimeout(() => {
+        this.initProjectAnimations();
+      }, 100);
+    });
+  }
 
-ngOnDestroy(): void {
-  this.destroyed = true;
-  this.triggers.forEach(t => t.kill());
-  this.triggers = [];
-}
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.triggers.forEach(t => t.kill());
+    this.triggers = [];
+  }
 
   private initProjectAnimations(): void {
-  if(this.destroyed) return;
+    if (this.destroyed) return;
 
-  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(prefersReducedMotion) return;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
-  const root = this.projectsRootRef?.nativeElement;
-  if(!root) return;
+    const root = this.projectsRootRef?.nativeElement;
+    if (!root) return;
 
-  // Header entrance
-  const header = root.querySelector('.projects-editorial-header');
-  if(header) {
-    const headerTrigger = ScrollTrigger.create({
-      trigger: header,
-      start: 'top 85%',
-      once: true,
-      onEnter: () => {
-        if (this.destroyed) return;
-        gsap.fromTo(header.querySelectorAll('.animate-header-elem'),
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out' }
-        );
-      }
-    });
-    this.triggers.push(headerTrigger);
-  }
+    // Header entrance
+    const header = root.querySelector('.projects-editorial-header');
+    if (header) {
+      const headerTrigger = ScrollTrigger.create({
+        trigger: header,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+          if (this.destroyed) return;
+          gsap.fromTo(header.querySelectorAll('.animate-header-elem'),
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out' }
+          );
+        }
+      });
+      this.triggers.push(headerTrigger);
+    }
 
     // Showcase Project Rows Entrance & Image Clip-Path Parallax
     const projectShowcaseRows = root.querySelectorAll('.project-showcase-row');
-  projectShowcaseRows.forEach((row, idx) => {
-    const imgContainer = row.querySelector('.project-media-frame') as HTMLElement;
-    const contentContainer = row.querySelector('.project-editorial-details') as HTMLElement;
-    const img = row.querySelector('.project-showcase-img') as HTMLElement;
+    projectShowcaseRows.forEach((row, idx) => {
+      const imgContainer = row.querySelector('.project-media-frame') as HTMLElement;
+      const contentContainer = row.querySelector('.project-editorial-details') as HTMLElement;
+      const img = row.querySelector('.project-showcase-img') as HTMLElement;
 
-    const rowTrigger = ScrollTrigger.create({
-      trigger: row,
-      start: 'top 78%',
-      once: true,
-      onEnter: () => {
-        if (this.destroyed) return;
-        row.classList.add('is-revealed');
-
-        if (imgContainer) {
-          gsap.fromTo(imgContainer,
-            { clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)', opacity: 0 },
-            { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1, duration: 1.2, ease: 'power3.inOut' }
-          );
-        }
-
-        if (contentContainer) {
-          gsap.fromTo(contentContainer,
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 1.0, delay: 0.25, ease: 'power3.out' }
-          );
-        }
-      }
-    });
-    this.triggers.push(rowTrigger);
-
-    // Subtle Image Parallax on scroll
-    if (img && row) {
-      const parallaxTrigger = ScrollTrigger.create({
+      const rowTrigger = ScrollTrigger.create({
         trigger: row,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 1.2,
-        onUpdate: (self) => {
+        start: 'top 78%',
+        once: true,
+        onEnter: () => {
           if (this.destroyed) return;
-          const yPercent = (self.progress - 0.5) * 16;
-          img.style.transform = `scale(1.08) translateY(${yPercent}%)`;
+          row.classList.add('is-revealed');
+
+          if (imgContainer) {
+            gsap.fromTo(imgContainer,
+              { clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)', opacity: 0 },
+              { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1, duration: 1.2, ease: 'power3.inOut' }
+            );
+          }
+
+          if (contentContainer) {
+            gsap.fromTo(contentContainer,
+              { opacity: 0, y: 40 },
+              { opacity: 1, y: 0, duration: 1.0, delay: 0.25, ease: 'power3.out' }
+            );
+          }
         }
       });
-      this.triggers.push(parallaxTrigger);
-    }
-  });
+      this.triggers.push(rowTrigger);
 
-  // 3D Tilt on Hover for project media frames
-  projectShowcaseRows.forEach((row) => {
-    const card = row.querySelector<HTMLElement>('.project-media-frame');
-    if (!card) return;
+      // Subtle Image Parallax on scroll
+      if (img && row) {
+        const parallaxTrigger = ScrollTrigger.create({
+          trigger: row,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1.2,
+          onUpdate: (self) => {
+            if (this.destroyed) return;
+            const yPercent = (self.progress - 0.5) * 16;
+            img.style.transform = `scale(1.08) translateY(${yPercent}%)`;
+          }
+        });
+        this.triggers.push(parallaxTrigger);
+      }
+    });
 
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
+    // 3D Tilt on Hover for project media frames
+    projectShowcaseRows.forEach((row) => {
+      const card = row.querySelector<HTMLElement>('.project-media-frame');
+      if (!card) return;
 
-      const rotateX = ((y - centerY) / centerY) * -5;
-      const rotateY = ((x - centerX) / centerX) * 5;
+      const onMouseMove = (e: MouseEvent) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    };
+        const rotateX = ((y - centerY) / centerY) * -5;
+        const rotateY = ((x - centerX) / centerX) * 5;
 
-    const onMouseLeave = () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    };
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+      };
 
-    card.addEventListener('mousemove', onMouseMove);
-    card.addEventListener('mouseleave', onMouseLeave);
-  });
-}
+      const onMouseLeave = () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      };
 
-scrollTo(sectionId: string, event: Event): void {
-  event.preventDefault();
-  if(!this.isBrowser) return;
-
-  const el = document.getElementById(sectionId);
-  if(el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.addEventListener('mousemove', onMouseMove);
+      card.addEventListener('mouseleave', onMouseLeave);
+    });
   }
-}
+
+  scrollTo(sectionId: string, event: Event): void {
+    event.preventDefault();
+    if (!this.isBrowser) return;
+
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }

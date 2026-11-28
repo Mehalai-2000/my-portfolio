@@ -186,17 +186,17 @@
   padding: 12px;
   backdrop-filter: blur(16px);
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9),
-              0 0 35px rgba(6, 77, 64, 0.2);
+    0 0 35px rgba(6, 77, 64, 0.2);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s ease,
-              box-shadow 0.4s ease;
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
   transform-style: preserve-3d;
 }
 
 .project-media-frame:hover {
   border-color: rgba(214, 180, 119, 0.48);
   box-shadow: 0 32px 70px -15px rgba(0, 0, 0, 0.95),
-              0 0 45px rgba(16, 185, 129, 0.22);
+    0 0 45px rgba(16, 185, 129, 0.22);
 }
 
 .media-ambient-glow {
@@ -563,6 +563,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .project-media-frame:hover,
   .project-tech-chip:hover,
   .project-action-btn:hover {
