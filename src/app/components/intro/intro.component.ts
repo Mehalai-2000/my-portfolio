@@ -399,15 +399,19 @@ export class IntroComponent implements AfterViewInit, OnDestroy {
         duration: 0.75,
         ease: 'power2.inOut',
         onStart: () => {
+          overlay.style.pointerEvents = 'none';
           this.emitIntroComplete();
         }
       }, 4.2);
     }
 
   private finishIntro(): void {
-    this.isFinished = true;
+    this.zone.run(() => {
+      this.isFinished = true;
+    });
     if (this.overlayRef?.nativeElement) {
       this.overlayRef.nativeElement.style.display = 'none';
+      this.overlayRef.nativeElement.style.pointerEvents = 'none';
     }
     this.emitIntroComplete();
   }

@@ -59,8 +59,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   ];
 
   // ── Frame Sequence Constants ───────────────────────────────────
-  // 131 frames of clean, forward-walking sequence facing directly toward camera (straight walk)
-  readonly TOTAL_FRAMES = 131;
+  // 116 frames of clean, forward-walking sequence facing directly toward camera (straight walk)
+  readonly TOTAL_FRAMES = 116;
   private readonly CANVAS_WIDTH = 1920;
   private readonly CANVAS_HEIGHT = 1080;
 
@@ -550,17 +550,19 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     this.scrollTriggerInstance = ScrollTrigger.create({
       trigger: hero,
       start: 'top top',
-      end: '+=250%',
-      scrub: true,
+      end: '+=160%',
+      scrub: 0.4,
       pin: true,
       pinSpacing: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         if (this.destroyed) return;
-        // Map 0 to 1 directly to frame indexes (0 to TOTAL_FRAMES - 1)
+        // Allocate 0.0 -> 0.85 progress for the complete 116-frame walk animation
+        // Allocate 0.85 -> 1.0 progress as a settled hold zone so user sees the complete front-facing walk pose before the section transitions into About
+        const walkProgress = Math.min(1, Math.max(0, self.progress / 0.85));
         const target = Math.min(
           this.TOTAL_FRAMES - 1,
-          Math.max(0, Math.round(self.progress * (this.TOTAL_FRAMES - 1)))
+          Math.max(0, Math.round(walkProgress * (this.TOTAL_FRAMES - 1)))
         );
         this.targetFrameIndex = target;
         this.preloadWindow(target, 4, 10);
@@ -577,8 +579,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
       const diff = this.targetFrameIndex - this.currentInterpolatedFrame;
       if (Math.abs(diff) > 0.02) {
-        // Responsive lerp for fluid 60-120fps scrubbing without jitter or noticeable lag
-        this.currentInterpolatedFrame += diff * 0.35;
+        // High-precision lerp (0.6) for instant, fluid scrubbing without lag
+        this.currentInterpolatedFrame += diff * 0.6;
         const frameToRender = Math.min(
           this.TOTAL_FRAMES - 1,
           Math.max(0, Math.round(this.currentInterpolatedFrame))
