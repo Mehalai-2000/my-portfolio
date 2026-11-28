@@ -115,6 +115,14 @@
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
     <div class="hero-character-stage">
 
+      <!-- ── HERO STANDING IMAGE: High-fidelity front-facing portrait displayed before scroll ── -->
+      <img class="hero-initial-img"
+        [class.img-hidden]="hasScrolled || isTalkPlaying"
+        src="/images/hero_standing.webp"
+        alt="Ramumanimehalai — Frontend Developer"
+        fetchpriority="high"
+        loading="eager" />
+
       <!-- ── SINGLE HTML CANVAS: Ultra-responsive 60FPS scroll animation ── -->
       <canvas #heroCanvas class="cinematic-canvas" [class.canvas-hidden]="isTalkPlaying"
         aria-label="Cinematic developer introduction of Ramumanimehalai">

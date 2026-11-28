@@ -357,6 +357,33 @@
     mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
   }
 
+  /* ── Initial Front-Facing Standing Image (Before Scroll) ─────── */
+  .hero-initial-img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - 7rem);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    object-position: center center;
+    background-color: #000000;
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    z-index: 2;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
+  }
+
+  .hero-initial-img.img-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   /* ── High-Performance 60FPS Single HTML Canvas Renderer ───────── */
   .cinematic-canvas {
     width: 100%;

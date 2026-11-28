@@ -32,6 +32,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   // ── Component State ─────────────────────────────────────────────
   talkButtonLabel = 'TALK TO ME';
   isTalkPlaying = false;
+  hasScrolled = false;
 
   // ── Cinematic Multi-Directional Name Characters (15 letters) ────
   readonly nameCharacters: NameCharConfig[] = [
@@ -583,37 +584,37 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   private startProgressiveLoading(): void {
     // Phase 1: Rapidly load first 40 frames for immediate smooth scroll start
     const initialBatch: Promise<HTMLImageElement>[] = [];
-      for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
-        initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+    for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
+      initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+    }
+
+    Promise.all(initialBatch).then(() => {
+      if (this.destroyed) return;
+
+      // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
+      const remainingIndices: number[] = [];
+      for (let i = 40; i < this.TOTAL_FRAMES; i++) {
+        if (!this.loadedIndices.has(i)) {
+          remainingIndices.push(i);
+        }
       }
 
-      Promise.all(initialBatch).then(() => {
-        if (this.destroyed) return;
+      const CONCURRENCY = 10;
+      let pointer = 0;
 
-        // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
-        const remainingIndices: number[] = [];
-          for (let i = 40; i < this.TOTAL_FRAMES; i++) {
-            if (!this.loadedIndices.has(i)) {
-              remainingIndices.push(i);
-            }
-          }
+      const loadNext = () => {
+        if (this.destroyed || pointer >= remainingIndices.length) return;
+        const idx = remainingIndices[pointer++];
+        this.loadSingleFrame(idx)
+          .then(() => loadNext())
+          .catch(() => loadNext());
+      };
 
-          const CONCURRENCY = 10;
-          let pointer = 0;
-
-          const loadNext = () => {
-            if (this.destroyed || pointer >= remainingIndices.length) return;
-            const idx = remainingIndices[pointer++];
-            this.loadSingleFrame(idx)
-              .then(() => loadNext())
-              .catch(() => loadNext());
-          };
-
-          for (let c = 0; c < CONCURRENCY; c++) {
-            loadNext();
-          }
-        });
-    }
+      for (let c = 0; c < CONCURRENCY; c++) {
+        loadNext();
+      }
+    });
+  }
 
   // ── GSAP ScrollTrigger Setup ────────────────────────────────────
   private setupScrollTrigger(hero: HTMLElement): void {
@@ -631,8 +632,15 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         if (this.destroyed) return;
-        // Strictly map 0% progress -> Frame 0, 100% progress -> Final Frame (115)
+        // Strictly map 0% progress -> Frame 0, 100% progress -> Final Frame
         const progress = Math.min(1, Math.max(0, self.progress));
+        const isNowScrolled = progress > 0.003;
+        if (this.hasScrolled !== isNowScrolled) {
+          this.zone.run(() => {
+            this.hasScrolled = isNowScrolled;
+          });
+        }
+
         const target = Math.min(
           this.TOTAL_FRAMES - 1,
           Math.max(0, Math.round(progress * (this.TOTAL_FRAMES - 1)))
@@ -643,6 +651,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       onLeave: () => {
         // Guarantee final frame is rendered before page transitions to About section
         if (this.destroyed) return;
+        this.zone.run(() => {
+          this.hasScrolled = true;
+        });
         this.targetFrameIndex = this.TOTAL_FRAMES - 1;
         this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
         this.renderFrame(this.TOTAL_FRAMES - 1);
@@ -650,6 +661,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       onEnterBack: () => {
         // Guarantee final frame when scrolling back up from About section
         if (this.destroyed) return;
+        this.zone.run(() => {
+          this.hasScrolled = true;
+        });
         this.targetFrameIndex = this.TOTAL_FRAMES - 1;
         this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
         this.renderFrame(this.TOTAL_FRAMES - 1);
@@ -657,6 +671,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       onLeaveBack: () => {
         // Guarantee first frame when scrolling to the very top
         if (this.destroyed) return;
+        this.zone.run(() => {
+          this.hasScrolled = false;
+        });
         this.targetFrameIndex = 0;
         this.currentInterpolatedFrame = 0;
         this.renderFrame(0);
