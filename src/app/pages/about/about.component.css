@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    PREMIUM CINEMATIC ABOUT ME STYLES
    Theme: Pure Black (#000000) · Champagne Gold (#D6B477) · Deep Emerald (#064D40)
-   Typography: Outfit (Editorial Serif) · Plus Jakarta Sans (Technical Sans-serif)
+   Typography: Syne (Editorial Serif) · Inter (Technical Sans-serif)
    ═══════════════════════════════════════════════════════════════ */
 
 :host {
@@ -9,7 +9,7 @@
   width: 100%;
   background-color: #000000;
   color: #F5F0E6;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
   position: relative;
 }
@@ -100,7 +100,7 @@
 }
 
 .eyebrow-badge {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -116,7 +116,7 @@
 }
 
 .eyebrow-caption {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -157,7 +157,7 @@
 }
 
 .headline-display {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(2.8rem, 6.2vw, 5.8rem);
   font-weight: 800;
   line-height: 1.05;
@@ -169,7 +169,7 @@
 }
 
 .headline-sub-display {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(1.4rem, 2.8vw, 2.6rem);
   font-style: italic;
   font-weight: 400;
@@ -186,7 +186,7 @@
 }
 
 .intro-lead-text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: clamp(1.05rem, 1.25vw, 1.25rem);
   font-weight: 300;
   line-height: 1.8;
@@ -263,7 +263,7 @@
 }
 
 .stat-val {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(2.8rem, 4vw, 4rem);
   font-weight: 700;
   color: #F5F0E6;
@@ -271,7 +271,7 @@
 }
 
 .stat-suffix {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 1.8rem;
   font-weight: 600;
   color: #D6B477;
@@ -285,7 +285,7 @@
 }
 
 .stat-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   color: #F5F0E6;
@@ -293,7 +293,7 @@
 }
 
 .stat-desc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
   line-height: 1.5;
   color: rgba(245, 240, 230, 0.6);
@@ -316,7 +316,7 @@
 }
 
 .story-heading {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(2rem, 3.4vw, 3.4rem);
   font-weight: 700;
   line-height: 1.18;
@@ -332,7 +332,7 @@
 }
 
 .prose-paragraph {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.96rem;
   line-height: 1.8;
   color: rgba(245, 240, 230, 0.76);
@@ -346,7 +346,7 @@
 
 .prose-emphasis {
   font-style: italic;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 1.2em;
   color: #D6B477;
 }
@@ -377,7 +377,7 @@
 }
 
 .quote-text {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 1.08rem;
   font-style: italic;
   line-height: 1.6;
@@ -505,7 +505,7 @@
 }
 
 .status-role {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -514,7 +514,7 @@
 }
 
 .status-company {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.68rem;
   color: rgba(245, 240, 230, 0.65);
 }
@@ -533,7 +533,7 @@
   border: 1px solid rgba(214, 180, 119, 0.25);
   border-radius: 20px;
   padding: 0.4rem 0.85rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   color: #F5F0E6;
@@ -598,7 +598,7 @@
 }
 
 .section-headline {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(2.2rem, 3.8vw, 3.8rem);
   font-weight: 700;
   line-height: 1.15;
@@ -608,7 +608,7 @@
 }
 
 .section-subtext {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: clamp(0.92rem, 1.05vw, 1.05rem);
   line-height: 1.7;
   color: rgba(245, 240, 230, 0.68);
@@ -771,7 +771,7 @@
 }
 
 .milestone-period-badge {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -784,7 +784,7 @@
 }
 
 .milestone-status-chip {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -793,7 +793,7 @@
 }
 
 .milestone-role-title {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   color: #F5F0E6;
@@ -808,7 +808,7 @@
 }
 
 .milestone-company-name {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   color: #D6B477;
@@ -819,13 +819,13 @@
 }
 
 .milestone-location {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
   color: rgba(245, 240, 230, 0.55);
 }
 
 .milestone-summary {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.9rem;
   line-height: 1.7;
   color: rgba(245, 240, 230, 0.76);
@@ -845,7 +845,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.84rem;
   line-height: 1.6;
   color: rgba(245, 240, 230, 0.85);
@@ -865,7 +865,7 @@
 }
 
 .milestone-tag {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.7rem;
   font-weight: 500;
   color: rgba(245, 240, 230, 0.7);
@@ -946,7 +946,7 @@
 }
 
 .domain-card-title {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 1.22rem;
   font-weight: 700;
   color: #F5F0E6;
@@ -954,7 +954,7 @@
 }
 
 .domain-card-desc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.82rem;
   line-height: 1.6;
   color: rgba(245, 240, 230, 0.6);
@@ -976,7 +976,7 @@
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(245, 240, 230, 0.1);
   border-radius: 30px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   color: rgba(245, 240, 230, 0.85);
@@ -1044,7 +1044,7 @@
 }
 
 .closing-headline {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(2.3rem, 4vw, 4rem);
   font-weight: 700;
   line-height: 1.15;
@@ -1054,7 +1054,7 @@
 }
 
 .closing-description {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: clamp(0.95rem, 1.1vw, 1.08rem);
   font-weight: 300;
   line-height: 1.7;
@@ -1077,7 +1077,7 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.9rem 1.8rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;

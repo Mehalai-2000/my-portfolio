@@ -16,9 +16,9 @@ module.exports = {
         border: 'var(--color-border)',
       },
       fontFamily: {
-        heading: ['"Outfit"', 'sans-serif'],
-        body: ['"Plus Jakarta Sans"', 'sans-serif'],
-        signature: ['"Outfit"', 'sans-serif'],
+        heading: ['"Syne"', 'sans-serif'],
+        body: ['"Inter"', 'sans-serif'],
+        signature: ['"Syne"', 'sans-serif'],
       },
     },
   },
