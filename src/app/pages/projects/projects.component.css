@@ -215,37 +215,43 @@
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: #020605;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .project-showcase-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain;
+  object-position: center center;
   display: block;
-  transform: scale(1.08);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
-  filter: contrast(1.04) brightness(0.97);
+  transform: scale(1);
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+  filter: contrast(1.02) brightness(1.0);
 }
 
 .project-media-frame:hover .project-showcase-img {
-  transform: scale(1.12);
-  filter: contrast(1.08) brightness(1.02);
+  transform: scale(1.03);
+  filter: contrast(1.04) brightness(1.02);
 }
 
 .media-lens-reflection {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, rgba(0, 0, 0, 0.45) 100%);
-  mix-blend-mode: overlay;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 45%, rgba(0, 0, 0, 0.25) 100%);
+  mix-blend-mode: normal;
+  opacity: 0.5;
 }
 
 .media-vignette-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.5) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 75%, rgba(0, 0, 0, 0.35) 100%);
 }
 
 /* Floating Status Pill */

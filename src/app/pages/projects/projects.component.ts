@@ -17,6 +17,7 @@ export interface ProjectItem {
   category: string;
   role: string;
   image: string;
+  webpImage?: string;
   description: string;
   status: string;
   tech: string[];
@@ -47,6 +48,7 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
       category: 'Mobile Application · Fintech',
       role: 'Frontend & UI Architecture',
       image: 'assets/mock.png',
+      webpImage: 'assets/mock.webp',
       description: 'A comprehensive wealth management mobile application engineered for real-time portfolio monitoring, dynamic asset allocation tracking, and secure financial management, providing users with actionable insights and seamless control over their investments.',
       status: 'Production Architecture',
       tech: ['React Native', 'Expo', 'REST API', 'TypeScript', 'State Management']
@@ -58,6 +60,7 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
       category: 'Web Platform · Digital Banking',
       role: 'UI Development & Integration',
       image: 'assets/fintuit-image.png',
+      webpImage: 'assets/fintuit-image.webp',
       description: 'A modern digital banking web application to manage accounts, transactions, multi-tier budgets, and savings goals. Includes tabs for account overview, expense visualization, and real-time updates. Contributed to responsive UI design, component optimization, and testing.',
       status: 'Fintech Web Application',
       tech: ['Angular', 'Bootstrap', 'REST API', 'TypeScript', 'Reactive Forms']
@@ -69,9 +72,10 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
       category: 'Mobile System · Financial CRM',
       role: 'Frontend Engineering',
       image: 'assets/CRM.png',
-    description: 'A high-impact CRM application designed for managing shares, stocks, mutual funds, and SIP portfolios, enabling efficient client portfolio tracking, advisor workflows, and multi-tier account management.',
-    status: 'Enterprise Portfolio Management',
-    tech: ['React Native', 'Expo', 'REST API', 'JavaScript', 'Financial Analytics']
+      webpImage: 'assets/CRM.webp',
+      description: 'A high-impact CRM application designed for managing shares, stocks, mutual funds, and SIP portfolios, enabling efficient client portfolio tracking, advisor workflows, and multi-tier account management.',
+      status: 'Enterprise Portfolio Management',
+      tech: ['React Native', 'Expo', 'REST API', 'JavaScript', 'Financial Analytics']
     }
   ];
 

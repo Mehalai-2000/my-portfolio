@@ -48,8 +48,13 @@
                     <div class="media-ambient-glow" aria-hidden="true"></div>
 
                     <div class="media-inner-container">
-                      <img [src]="project.image" [alt]="project.title + ' preview'" class="project-showcase-img"
-                        loading="lazy" />
+                      <picture>
+                        @if (project.webpImage) {
+                        <source [srcset]="project.webpImage" type="image/webp">
+                        }
+                        <img [src]="project.image" [alt]="project.title + ' preview'" class="project-showcase-img"
+                          loading="lazy" />
+                      </picture>
 
                       <!-- Luxury Lens Reflection & Cinematic Vignette -->
                       <div class="media-lens-reflection" aria-hidden="true"></div>

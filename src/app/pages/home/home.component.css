@@ -374,6 +374,8 @@
     z-index: 2;
     opacity: 1;
     pointer-events: none;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: high-quality;
     transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
     mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
@@ -401,6 +403,8 @@
     margin: auto;
     z-index: 1;
     opacity: 1;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: high-quality;
     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
     mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000000 68%, transparent 100%);
