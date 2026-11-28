@@ -59,10 +59,11 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   ];
 
   // ── Frame Sequence Constants ───────────────────────────────────
-  // 580 frames of complete cinematic sequence from portfolio_main.mp4 (24.17s)
-  readonly TOTAL_FRAMES = 580;
+  // Starting strictly from frame 0074 (front-facing standing posture) to frame 0580 (507 frames total)
+  readonly START_FRAME = 74;
+  readonly TOTAL_FRAMES = 507; // 580 - 74 + 1
   readonly VIDEO_SRC = '/videos/portfolio_main.mp4';
-  videoDuration = 24.17; // Full video duration in seconds
+  videoDuration = 21.125; // 507 frames at 24fps (21.125s)
   private videoMetadataLoader: HTMLVideoElement | null = null;
   private resizeHandler: (() => void) | null = null;
   private readonly CANVAS_WIDTH = 1920;
@@ -180,7 +181,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       if (this.destroyed || !this.videoMetadataLoader) return;
       const d = this.videoMetadataLoader.duration;
       if (typeof d === 'number' && isFinite(d) && d > 0) {
-        this.videoDuration = d;
+        // Video sequence starts from frame 74 (at 73/24s offset)
+        this.videoDuration = Math.max(10, d - (73 / 24));
         this.zone.runOutsideAngular(() => {
           ScrollTrigger.refresh();
         });
@@ -214,7 +216,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 900;
     const duration = (this.videoDuration && isFinite(this.videoDuration) && this.videoDuration > 0)
       ? this.videoDuration
-      : 24.17;
+      : 21.125;
     // Map video duration dynamically to scroll distance (scaled comfortably to full video sequence)
     return Math.round(Math.max(vh * 2.5, duration * 200));
   }
@@ -531,7 +533,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   // ── Frame URL Generator ─────────────────────────────────────────
   private getFrameUrl(index: number): string {
-    const frameNumber = index + 1;
+    const frameNumber = this.START_FRAME + index;
     const padded = String(frameNumber).padStart(4, '0');
     return `/frames/frame_${padded}.webp`;
   }
@@ -581,37 +583,37 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   private startProgressiveLoading(): void {
     // Phase 1: Rapidly load first 40 frames for immediate smooth scroll start
     const initialBatch: Promise<HTMLImageElement>[] = [];
-    for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
-      initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+      for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
+        initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+      }
+
+      Promise.all(initialBatch).then(() => {
+        if (this.destroyed) return;
+
+        // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
+        const remainingIndices: number[] = [];
+          for (let i = 40; i < this.TOTAL_FRAMES; i++) {
+            if (!this.loadedIndices.has(i)) {
+              remainingIndices.push(i);
+            }
+          }
+
+          const CONCURRENCY = 10;
+          let pointer = 0;
+
+          const loadNext = () => {
+            if (this.destroyed || pointer >= remainingIndices.length) return;
+            const idx = remainingIndices[pointer++];
+            this.loadSingleFrame(idx)
+              .then(() => loadNext())
+              .catch(() => loadNext());
+          };
+
+          for (let c = 0; c < CONCURRENCY; c++) {
+            loadNext();
+          }
+        });
     }
-
-    Promise.all(initialBatch).then(() => {
-      if (this.destroyed) return;
-
-      // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
-      const remainingIndices: number[] = [];
-      for (let i = 40; i < this.TOTAL_FRAMES; i++) {
-        if (!this.loadedIndices.has(i)) {
-          remainingIndices.push(i);
-        }
-      }
-
-      const CONCURRENCY = 10;
-      let pointer = 0;
-
-      const loadNext = () => {
-        if (this.destroyed || pointer >= remainingIndices.length) return;
-        const idx = remainingIndices[pointer++];
-        this.loadSingleFrame(idx)
-          .then(() => loadNext())
-          .catch(() => loadNext());
-      };
-
-      for (let c = 0; c < CONCURRENCY; c++) {
-        loadNext();
-      }
-    });
-  }
 
   // ── GSAP ScrollTrigger Setup ────────────────────────────────────
   private setupScrollTrigger(hero: HTMLElement): void {
