@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    CINEMATIC INTRO COMPONENT STYLES
    Theme: Pure Black (#000000) · Champagne Gold (#D6B477)
-   Typography: Syne (Editorial Serif) · Inter (Meta labels)
+   Typography: Petrona (Editorial Serif) · Sora (Meta labels)
    Kinetic Physics & Dropping Letter Choreography
    ═══════════════════════════════════════════════════════════════ */
 
@@ -103,7 +103,7 @@
 }
 
 .meta-text {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.25em;
@@ -123,7 +123,7 @@
 }
 
 .word-track {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Petrona', serif;
   font-size: clamp(1.8rem, 4.6vw, 4.4rem);
   font-weight: 700;
   line-height: 1;
@@ -216,7 +216,7 @@
 /* Bottom Subtext */
 .intro-bottom-subtext {
   margin-top: 2.2rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.28em;
@@ -230,7 +230,7 @@
   position: absolute;
   bottom: 2rem;
   right: 2.5rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.22em;
