@@ -61,6 +61,10 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   // ── Frame Sequence Constants ───────────────────────────────────
   // 116 frames of clean, forward-walking sequence facing directly toward camera (straight walk)
   readonly TOTAL_FRAMES = 116;
+  readonly VIDEO_SRC = '/videos/portfolio_main.mp4';
+  videoDuration = 4.833333; // Default fallback in seconds
+  private videoMetadataLoader: HTMLVideoElement | null = null;
+  private resizeHandler: (() => void) | null = null;
   private readonly CANVAS_WIDTH = 1920;
   private readonly CANVAS_HEIGHT = 1080;
 
@@ -93,6 +97,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
 
+    this.initVideoMetadata();
+    this.setupResizeListener();
+
     // Run canvas initialization outside Angular zone for max 60-120fps performance
     this.zone.runOutsideAngular(() => {
       this.initCanvasAndScroller();
@@ -115,6 +122,18 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+
+    if (this.resizeHandler && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.resizeHandler);
+      this.resizeHandler = null;
+    }
+
+    if (this.videoMetadataLoader) {
+      this.videoMetadataLoader.onloadedmetadata = null;
+      this.videoMetadataLoader.onerror = null;
+      this.videoMetadataLoader.src = '';
+      this.videoMetadataLoader = null;
+    }
 
     if (this.fallbackTimer) {
       clearTimeout(this.fallbackTimer);
@@ -145,6 +164,59 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     this.images.length = 0;
     this.loadedIndices.clear();
     this.loadingPromises.clear();
+  }
+
+  // ── Video Metadata Loader ───────────────────────────────────────
+  private initVideoMetadata(): void {
+    if (!this.isBrowser) return;
+
+    this.videoMetadataLoader = document.createElement('video');
+    this.videoMetadataLoader.src = this.VIDEO_SRC;
+    this.videoMetadataLoader.preload = 'metadata';
+    this.videoMetadataLoader.muted = true;
+    this.videoMetadataLoader.playsInline = true;
+
+    this.videoMetadataLoader.onloadedmetadata = () => {
+      if (this.destroyed || !this.videoMetadataLoader) return;
+      const d = this.videoMetadataLoader.duration;
+      if (typeof d === 'number' && isFinite(d) && d > 0) {
+        this.videoDuration = d;
+        this.zone.runOutsideAngular(() => {
+          ScrollTrigger.refresh();
+        });
+      }
+    };
+  }
+
+  // ── Dynamic Responsive Resize Listener ──────────────────────────
+  private setupResizeListener(): void {
+    if (!this.isBrowser) return;
+
+    let resizeTimer: any = null;
+    this.resizeHandler = () => {
+      if (this.destroyed) return;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        this.zone.runOutsideAngular(() => {
+          ScrollTrigger.refresh();
+          if (this.lastRenderedIndex >= 0) {
+            this.renderFrame(this.lastRenderedIndex);
+          }
+        });
+      }, 100);
+    };
+
+    window.addEventListener('resize', this.resizeHandler, { passive: true });
+  }
+
+  // ── Dynamic Scroll Distance Calculation based on Video Duration ─
+  calculateScrollDistance(): number {
+    const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 900;
+    const duration = (this.videoDuration && isFinite(this.videoDuration) && this.videoDuration > 0)
+      ? this.videoDuration
+      : 4.833333;
+    // Map video duration dynamically to scroll distance (minimum 2.2x viewport height, scaled to duration)
+    return Math.round(Math.max(vh * 2.2, duration * 500));
   }
 
   // ── Prepare Elements Initial Hidden State ───────────────────────
@@ -550,22 +622,42 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     this.scrollTriggerInstance = ScrollTrigger.create({
       trigger: hero,
       start: 'top top',
-      end: '+=160%',
-      scrub: 0.4,
+      end: () => `+=${this.calculateScrollDistance()}`,
+      scrub: 0.3,
       pin: true,
       pinSpacing: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         if (this.destroyed) return;
-        // Allocate 0.0 -> 0.85 progress for the complete 116-frame walk animation
-        // Allocate 0.85 -> 1.0 progress as a settled hold zone so user sees the complete front-facing walk pose before the section transitions into About
-        const walkProgress = Math.min(1, Math.max(0, self.progress / 0.85));
+        // Strictly map 0% progress -> Frame 0, 100% progress -> Final Frame (115)
+        const progress = Math.min(1, Math.max(0, self.progress));
         const target = Math.min(
           this.TOTAL_FRAMES - 1,
-          Math.max(0, Math.round(walkProgress * (this.TOTAL_FRAMES - 1)))
+          Math.max(0, Math.round(progress * (this.TOTAL_FRAMES - 1)))
         );
         this.targetFrameIndex = target;
         this.preloadWindow(target, 4, 10);
+      },
+      onLeave: () => {
+        // Guarantee final frame is rendered before page transitions to About section
+        if (this.destroyed) return;
+        this.targetFrameIndex = this.TOTAL_FRAMES - 1;
+        this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
+        this.renderFrame(this.TOTAL_FRAMES - 1);
+      },
+      onEnterBack: () => {
+        // Guarantee final frame when scrolling back up from About section
+        if (this.destroyed) return;
+        this.targetFrameIndex = this.TOTAL_FRAMES - 1;
+        this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
+        this.renderFrame(this.TOTAL_FRAMES - 1);
+      },
+      onLeaveBack: () => {
+        // Guarantee first frame when scrolling to the very top
+        if (this.destroyed) return;
+        this.targetFrameIndex = 0;
+        this.currentInterpolatedFrame = 0;
+        this.renderFrame(0);
       }
     });
 
@@ -579,8 +671,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
       const diff = this.targetFrameIndex - this.currentInterpolatedFrame;
       if (Math.abs(diff) > 0.02) {
-        // High-precision lerp (0.6) for instant, fluid scrubbing without lag
-        this.currentInterpolatedFrame += diff * 0.6;
+        // High-precision lerp (0.75) for instant, fluid scrubbing without lag
+        this.currentInterpolatedFrame += diff * 0.75;
         const frameToRender = Math.min(
           this.TOTAL_FRAMES - 1,
           Math.max(0, Math.round(this.currentInterpolatedFrame))
