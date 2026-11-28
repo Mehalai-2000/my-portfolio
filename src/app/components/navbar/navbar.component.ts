@@ -62,26 +62,48 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
   }
 
   private checkScrollPosition(): void {
-    this.isScrolled = window.scrollY > 24;
+    if (!this.isBrowser) return;
 
-    // Detect active section based on scroll offset
-    const scrollPos = window.scrollY + 140;
+    const aboutElement = document.getElementById('about');
+    const headerHeight = 85;
 
-    for (let i = this.navItems.length - 1; i >= 0; i--) {
-      const item = this.navItems[i];
-      const element = document.getElementById(item.id);
-      if (element) {
-        const top = element.offsetTop;
-        const height = element.offsetHeight;
-        if (scrollPos >= top && scrollPos < top + height) {
-          this.activeSection = item.id;
+    // 1. While About section is still below the viewport header (hero video in progress):
+    if (aboutElement) {
+      const aboutRect = aboutElement.getBoundingClientRect();
+      if (aboutRect.top > headerHeight + 60) {
+        this.activeSection = 'home';
+        this.isScrolled = false;
+        return;
+      }
+    } else if (window.scrollY < 300) {
+      this.activeSection = 'home';
+      this.isScrolled = false;
+      return;
+    }
+
+    // 2. Scrolled past Home into subsequent sections:
+    this.isScrolled = true;
+
+    // Check sections from bottom to top so active section reflects user scroll depth
+    const orderedSectionIds = ['contact', 'projects', 'skills', 'experience', 'about'];
+
+    for (const secId of orderedSectionIds) {
+      const el = document.getElementById(secId);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= headerHeight + 140 && rect.bottom > headerHeight + 20) {
+          this.activeSection = secId;
           return;
         }
       }
     }
 
-    if (window.scrollY < 200) {
+    // Fallback when near About top:
+    if (aboutElement && aboutElement.getBoundingClientRect().top <= headerHeight + 60) {
+      this.activeSection = 'about';
+    } else {
       this.activeSection = 'home';
+      this.isScrolled = false;
     }
   }
 
@@ -107,6 +129,16 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     this.closeMobileMenu();
 
     if (!this.isBrowser) return;
+
+    if (targetId === 'home') {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+      this.activeSection = 'home';
+      this.isScrolled = false;
+      return;
+    }
 
     const target = document.getElementById(targetId);
     if (target) {
