@@ -16,9 +16,9 @@ module.exports = {
         border: 'var(--color-border)',
       },
       fontFamily: {
-        heading: ['"Petrona"', 'sans-serif'],
-        body: ['"Petrona"', 'sans-serif'],
-        signature: ['"Dancing Script"', 'cursive'],
+        heading: ['"Outfit"', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+        signature: ['"Outfit"', 'sans-serif'],
       },
     },
   },
