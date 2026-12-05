@@ -8,14 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export interface NameCharConfig {
-  char: string;
-  dir: 'left' | 'right' | 'top' | 'bottom';
-  startX: number;
-  startY: number;
-  rotation: number;
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -28,35 +20,18 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   @ViewChild('heroSection') heroSectionRef!: ElementRef<HTMLElement>;
   @ViewChild('heroCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('talkVideo') talkVideoRef!: ElementRef<HTMLVideoElement>;
+  @ViewChild('leftAura') leftAuraRef?: ElementRef<HTMLElement>;
 
   // ── Component State ─────────────────────────────────────────────
   talkButtonLabel = 'TALK TO ME';
   isTalkPlaying = false;
+  isTalkStarting = false;
   hasScrolled = false;
+  isEntranceSettled = false;
 
-  // ── Cinematic Multi-Directional Name Characters (15 letters) ────
-  readonly nameCharacters: NameCharConfig[] = [
-    { char: 'R', dir: 'left', startX: -130, startY: -15, rotation: -16 },
-    { char: 'A', dir: 'top', startX: 12, startY: -90, rotation: 14 },
-    { char: 'M', dir: 'bottom', startX: -16, startY: 90, rotation: -12 },
-    { char: 'U', dir: 'right', startX: 120, startY: 12, rotation: 15 },
-    { char: 'M', dir: 'top', startX: -12, startY: -100, rotation: -14 },
-    { char: 'A', dir: 'bottom', startX: 16, startY: 85, rotation: 12 },
-    { char: 'N', dir: 'left', startX: -115, startY: 10, rotation: -14 },
-    { char: 'I', dir: 'top', startX: 0, startY: -110, rotation: 8 },
-    { char: 'M', dir: 'right', startX: 130, startY: -16, rotation: 16 },
-    { char: 'E', dir: 'bottom', startX: -12, startY: 95, rotation: -12 },
-    { char: 'H', dir: 'top', startX: 14, startY: -90, rotation: 12 },
-    { char: 'A', dir: 'left', startX: -120, startY: -12, rotation: -15 },
-    { char: 'L', dir: 'bottom', startX: 12, startY: 90, rotation: 12 },
-    { char: 'A', dir: 'right', startX: 125, startY: 14, rotation: 16 },
-    { char: 'I', dir: 'top', startX: -6, startY: -100, rotation: -8 }
-  ];
-
-  // ── Word-Level Staggered Description ────────────────────────────
+  // ── Concise Tagline Words ───────────────────────────────────────
   readonly descWords: string[] = [
-    '"I', 'build', 'modern,', 'responsive,', 'and', 'user-friendly',
-    'web', 'experiences', 'with', 'clean', 'code', 'and', 'thoughtful', 'design."'
+    'Crafting', 'modern,', 'responsive', 'web', 'experiences.'
   ];
 
   // ── Frame Sequence Constants ───────────────────────────────────
@@ -82,12 +57,16 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   private rafId: number | null = null;
   private scrollTriggerInstance: ScrollTrigger | null = null;
   private talkEndedHandler?: () => void;
+  private talkPlayingHandler?: () => void;
+  private talkErrorHandler?: () => void;
+  private talkStartedScrollY = 0;
+  private hasPlayedTalkOnce = false;
   private destroyed = false;
 
   // ── Cinematic Text Animation State ─────────────────────────────
   private entranceTimeline: gsap.core.Timeline | null = null;
   private entrancePlayed = false;
-  private fallbackTimer: any = null;
+  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private zone: NgZone,
@@ -99,7 +78,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
 
-    this.initVideoMetadata();
+    // Initialize Talk Video first so it is buffered and ready on click
+    this.initTalkVideo();
     this.setupResizeListener();
 
     // Run canvas initialization outside Angular zone for max 60-120fps performance
@@ -111,8 +91,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
         this.prepareElementsForEntrance();
       });
     });
-
-    this.initTalkVideo();
 
     // Fallback safety: If intro doesn't trigger entrance within 5.2s, play automatically
     this.fallbackTimer = setTimeout(() => {
@@ -158,8 +136,16 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     }
 
     const talkVideo = this.talkVideoRef?.nativeElement;
-    if (talkVideo && this.talkEndedHandler) {
-      talkVideo.removeEventListener('ended', this.talkEndedHandler);
+    if (talkVideo) {
+      if (this.talkEndedHandler) {
+        talkVideo.removeEventListener('ended', this.talkEndedHandler);
+      }
+      if (this.talkPlayingHandler) {
+        talkVideo.removeEventListener('playing', this.talkPlayingHandler);
+      }
+      if (this.talkErrorHandler) {
+        talkVideo.removeEventListener('error', this.talkErrorHandler);
+      }
       talkVideo.pause();
     }
 
@@ -195,7 +181,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   private setupResizeListener(): void {
     if (!this.isBrowser) return;
 
-    let resizeTimer: any = null;
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     this.resizeHandler = () => {
       if (this.destroyed) return;
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -235,9 +221,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
     const salutation = hero.querySelector('.hero-salutation');
     const salutationLine = hero.querySelector('.salutation-line');
-    const nameChars = hero.querySelectorAll<HTMLElement>('.hero-name-char');
-    const titleAngular = hero.querySelector<HTMLElement>('.hero-title-word--angular');
-    const titleSep = hero.querySelector<HTMLElement>('.hero-title-sep');
+    const heroNameText = hero.querySelector<HTMLElement>('.hero-name-text');
     const titleFrontend = hero.querySelector<HTMLElement>('.hero-title-word--frontend');
     const titleDeveloper = hero.querySelector<HTMLElement>('.hero-title-word--developer');
     const separator = hero.querySelector<HTMLElement>('.gold-separator');
@@ -247,46 +231,26 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const socialLinks = hero.querySelectorAll<HTMLElement>('.hero-socials .social-link');
     const scrollIndicator = hero.querySelector<HTMLElement>('.hero-scroll');
 
-    // Salutation
     if (salutation) gsap.set(salutation, { opacity: 0, x: -30 });
     if (salutationLine) gsap.set(salutationLine, { scaleX: 0, opacity: 0 });
+    if (heroNameText) gsap.set(heroNameText, { opacity: 0, y: 24, filter: 'blur(6px)' });
 
-    // Name characters: multi-directional flying start points
-    nameChars.forEach((el, idx) => {
-      const cfg = this.nameCharacters[idx] || { startX: 0, startY: 30, rotation: 0 };
-      gsap.set(el, {
-        x: cfg.startX,
-        y: cfg.startY,
-        rotation: cfg.rotation,
-        opacity: 0,
-        scale: 0.85,
-        filter: 'blur(8px)'
-      });
-    });
-
-    // Title words (Angular/Frontend left, Developer right)
-    if (titleAngular) gsap.set(titleAngular, { x: -65, opacity: 0, scale: 0.94, filter: 'blur(6px)' });
-    if (titleSep) gsap.set(titleSep, { scale: 0.3, opacity: 0 });
     if (titleFrontend) gsap.set(titleFrontend, { x: -55, opacity: 0, scale: 0.94, filter: 'blur(6px)' });
     if (titleDeveloper) gsap.set(titleDeveloper, { x: 65, opacity: 0, scale: 0.94, filter: 'blur(6px)' });
     if (separator) gsap.set(separator, { scaleX: 0, opacity: 0 });
 
-    // Description words (alternating bottom & left)
-    descWords.forEach((word, idx) => {
-      const isEven = idx % 2 === 0;
+    descWords.forEach((word) => {
       gsap.set(word, {
-        y: isEven ? 22 : 0,
-        x: isEven ? 0 : -18,
+        y: 16,
         opacity: 0,
         filter: 'blur(4px)'
       });
     });
 
-    // Buttons & Socials
-    if (btnPrimary) gsap.set(btnPrimary, { y: 28, opacity: 0, scale: 0.94 });
-    if (btnTalk) gsap.set(btnTalk, { y: 28, opacity: 0, scale: 0.94 });
-    if (socialLinks.length) gsap.set(socialLinks, { y: 20, opacity: 0, scale: 0.9 });
-    if (scrollIndicator) gsap.set(scrollIndicator, { y: 15, opacity: 0 });
+    if (btnPrimary) gsap.set(btnPrimary, { y: 24, opacity: 0, scale: 0.94 });
+    if (btnTalk) gsap.set(btnTalk, { y: 24, opacity: 0, scale: 0.94 });
+    if (socialLinks.length) gsap.set(socialLinks, { y: 18, opacity: 0, scale: 0.9 });
+    if (scrollIndicator) gsap.set(scrollIndicator, { y: 14, opacity: 0 });
   }
 
   // ── Show Static Elements (Reduced Motion or Instant Fallback) ──
@@ -295,7 +259,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     if (!hero) return;
 
     const allAnimated = hero.querySelectorAll(
-      '.hero-salutation, .salutation-line, .hero-name-char, .hero-title-word, .hero-title-sep, .gold-separator, .hero-desc-word, .btn-primary, .btn-talk, .social-link, .hero-scroll'
+      '.hero-salutation, .salutation-line, .hero-name-text, .hero-title-word, .gold-separator, .hero-desc-word, .btn-primary, .btn-talk, .social-link, .hero-scroll'
     );
     gsap.set(allAnimated, {
       opacity: 1,
@@ -306,9 +270,12 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       filter: 'none',
       clearProps: 'all'
     });
+    this.zone.run(() => {
+      this.isEntranceSettled = true;
+    });
   }
 
-  // ── Play Cinematic Advanced Text Entrance Timeline ──────────────
+  // ── Play Cinematic Entrance Timeline ──────────────────────────
   playCinematicEntrance(): void {
     if (this.entrancePlayed || this.destroyed || !this.isBrowser) return;
     this.entrancePlayed = true;
@@ -334,9 +301,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
       const salutation = hero.querySelector('.hero-salutation');
       const salutationLine = hero.querySelector('.salutation-line');
-      const nameChars = hero.querySelectorAll<HTMLElement>('.hero-name-char');
-      const titleAngular = hero.querySelector<HTMLElement>('.hero-title-word--angular');
-      const titleSep = hero.querySelector<HTMLElement>('.hero-title-sep');
+      const heroNameText = hero.querySelector<HTMLElement>('.hero-name-text');
       const titleFrontend = hero.querySelector<HTMLElement>('.hero-title-word--frontend');
       const titleDeveloper = hero.querySelector<HTMLElement>('.hero-title-word--developer');
       const separator = hero.querySelector<HTMLElement>('.gold-separator');
@@ -348,68 +313,49 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
       this.entranceTimeline = gsap.timeline({
         onComplete: () => {
-          // Clear animation transform props to guarantee 100% crisp CSS hover and subpixel rendering
-          gsap.set(
-            [salutation, salutationLine, ...Array.from(nameChars), titleAngular, titleSep, titleFrontend, titleDeveloper, separator, ...Array.from(descWords), btnPrimary, btnTalk, ...Array.from(socialLinks), scrollIndicator],
-            { clearProps: 'transform,filter,opacity' }
-          );
+          const targets: HTMLElement[] = [
+            heroNameText, titleFrontend, titleDeveloper,
+            separator, ...Array.from(descWords),
+            btnPrimary, btnTalk, ...Array.from(socialLinks), scrollIndicator
+          ].filter((el): el is HTMLElement => el !== null);
+
+          if (salutation instanceof HTMLElement) targets.push(salutation);
+          if (salutationLine instanceof HTMLElement) targets.push(salutationLine);
+
+          gsap.set(targets, { clearProps: 'transform,filter,opacity' });
+          this.zone.run(() => {
+            this.isEntranceSettled = true;
+          });
           ScrollTrigger.refresh();
         }
       });
 
-      // ── 0.0 – 0.5s: Hero Background & Salutation Appear ──────────
       if (salutation) {
         this.entranceTimeline.to(salutation, {
           opacity: 1,
           x: 0,
-          duration: 0.6,
+          duration: 0.55,
           ease: 'power2.out'
-        }, 0.2);
+        }, 0.1);
       }
 
       if (salutationLine) {
         this.entranceTimeline.to(salutationLine, {
           scaleX: 1,
           opacity: 1,
-          duration: 0.5,
+          duration: 0.45,
           ease: 'power2.out'
-        }, 0.25);
+        }, 0.15);
       }
 
-      // ── 0.5 – 1.5s: Name Flies In Character by Character ─────────
-      // Entering from Left, Right, Top, and Bottom with subtle rotation
-      nameChars.forEach((charEl, idx) => {
-        this.entranceTimeline!.to(charEl, {
-          x: 0,
+      if (heroNameText) {
+        this.entranceTimeline.to(heroNameText, {
           y: 0,
-          rotation: 0,
           opacity: 1,
-          scale: 1,
           filter: 'blur(0px)',
-          duration: 0.85,
+          duration: 0.7,
           ease: 'power3.out'
-        }, 0.5 + idx * 0.045);
-      });
-
-      // ── 1.5 – 2.2s: Professional Title Multi-Directional Entry ────
-      if (titleAngular) {
-        this.entranceTimeline.to(titleAngular, {
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 0.68,
-          ease: 'power2.out'
-        }, 1.5);
-      }
-
-      if (titleSep) {
-        this.entranceTimeline.to(titleSep, {
-          scale: 1,
-          opacity: 1,
-          duration: 0.4,
-          ease: 'back.out(2)'
-        }, 1.6);
+        }, 0.3);
       }
 
       if (titleFrontend) {
@@ -418,9 +364,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
           opacity: 1,
           scale: 1,
           filter: 'blur(0px)',
-          duration: 0.68,
+          duration: 0.6,
           ease: 'power2.out'
-        }, 1.65);
+        }, 0.65);
       }
 
       if (titleDeveloper) {
@@ -429,9 +375,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
           opacity: 1,
           scale: 1,
           filter: 'blur(0px)',
-          duration: 0.72,
+          duration: 0.65,
           ease: 'power2.out'
-        }, 1.75);
+        }, 0.78);
       }
 
       if (separator) {
@@ -440,30 +386,27 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
           opacity: 1,
           duration: 0.55,
           ease: 'power2.out'
-        }, 1.85);
+        }, 0.95);
       }
 
-      // ── 2.2 – 3.2s: Description Word-by-Word Staggered Reveal ────
       descWords.forEach((wordEl, idx) => {
         this.entranceTimeline!.to(wordEl, {
-          x: 0,
           y: 0,
           opacity: 1,
           filter: 'blur(0px)',
-          duration: 0.55,
+          duration: 0.48,
           ease: 'power2.out'
-        }, 2.2 + idx * 0.045);
+        }, 1.05 + idx * 0.06);
       });
 
-      // ── 3.2 – 4.0s: Action Buttons & Social Icons Animate In ──────
       if (btnPrimary) {
         this.entranceTimeline.to(btnPrimary, {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.65,
+          duration: 0.55,
           ease: 'back.out(1.5)'
-        }, 3.2);
+        }, 1.4);
       }
 
       if (btnTalk) {
@@ -471,9 +414,9 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.65,
+          duration: 0.55,
           ease: 'back.out(1.5)'
-        }, 3.35);
+        }, 1.52);
       }
 
       if (socialLinks.length) {
@@ -481,22 +424,35 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.5,
+          duration: 0.45,
           stagger: 0.08,
           ease: 'power2.out'
-        }, 3.55);
+        }, 1.65);
       }
 
-      // ── 4.0 – 4.5s: Final Subtle Settling & Scroll Indicator ──────
       if (scrollIndicator) {
         this.entranceTimeline.to(scrollIndicator, {
           y: 0,
           opacity: 1,
-          duration: 0.6,
+          duration: 0.5,
           ease: 'power2.out'
-        }, 3.9);
+        }, 1.85);
       }
     });
+  }
+
+  // ── Subtle Cursor-Reactive Ambient Glow ─────────────────────────
+  onHeroMouseMove(event: MouseEvent): void {
+    const aura = this.leftAuraRef?.nativeElement;
+    const hero = this.heroSectionRef?.nativeElement;
+    if (!aura || !hero) return;
+
+    const rect = hero.getBoundingClientRect();
+    const relX = (event.clientX - rect.left) / rect.width - 0.5;
+    const relY = (event.clientY - rect.top) / rect.height - 0.5;
+
+    aura.style.setProperty('--aura-x', `${Math.round(relX * 60)}px`);
+    aura.style.setProperty('--aura-y', `${Math.round(relY * 45)}px`);
   }
 
   // ── Canvas & Scroller Initialization ────────────────────────────
@@ -526,9 +482,18 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     this.loadSingleFrame(0).then(() => {
       if (this.destroyed) return;
       this.renderFrame(0);
+      this.lastRenderedIndex = 0;
       this.setupScrollTrigger(hero);
       this.startRenderLoop();
       this.startProgressiveLoading();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!this.destroyed) {
+            ScrollTrigger.refresh();
+          }
+        });
+      }
     });
   }
 
@@ -582,39 +547,39 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   // ── Progressive Frame Loading Strategy ─────────────────────────
   private startProgressiveLoading(): void {
-    // Phase 1: Rapidly load first 40 frames for immediate smooth scroll start
+    // Phase 1: Rapidly load first 15 frames for immediate smooth scroll start
     const initialBatch: Promise<HTMLImageElement>[] = [];
-    for (let i = 1; i < Math.min(40, this.TOTAL_FRAMES); i++) {
-      initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+      for (let i = 1; i < Math.min(16, this.TOTAL_FRAMES); i++) {
+        initialBatch.push(this.loadSingleFrame(i).catch(() => null as any));
+      }
+
+      Promise.all(initialBatch).then(() => {
+        if (this.destroyed) return;
+
+        // Phase 2: Gentle concurrent streaming (concurrency 4) so video requests aren't starved
+        const remainingIndices: number[] = [];
+          for (let i = 16; i < this.TOTAL_FRAMES; i++) {
+            if (!this.loadedIndices.has(i)) {
+              remainingIndices.push(i);
+            }
+          }
+
+          const CONCURRENCY = 4;
+          let pointer = 0;
+
+          const loadNext = () => {
+            if (this.destroyed || pointer >= remainingIndices.length) return;
+            const idx = remainingIndices[pointer++];
+            this.loadSingleFrame(idx)
+              .then(() => loadNext())
+              .catch(() => loadNext());
+          };
+
+          for (let c = 0; c < CONCURRENCY; c++) {
+            loadNext();
+          }
+        });
     }
-
-    Promise.all(initialBatch).then(() => {
-      if (this.destroyed) return;
-
-      // Phase 2: Concurrent streaming of all remaining frames (concurrency 10)
-      const remainingIndices: number[] = [];
-      for (let i = 40; i < this.TOTAL_FRAMES; i++) {
-        if (!this.loadedIndices.has(i)) {
-          remainingIndices.push(i);
-        }
-      }
-
-      const CONCURRENCY = 10;
-      let pointer = 0;
-
-      const loadNext = () => {
-        if (this.destroyed || pointer >= remainingIndices.length) return;
-        const idx = remainingIndices[pointer++];
-        this.loadSingleFrame(idx)
-          .then(() => loadNext())
-          .catch(() => loadNext());
-      };
-
-      for (let c = 0; c < CONCURRENCY; c++) {
-        loadNext();
-      }
-    });
-  }
 
   // ── GSAP ScrollTrigger Setup ────────────────────────────────────
   private setupScrollTrigger(hero: HTMLElement): void {
@@ -626,59 +591,68 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       trigger: hero,
       start: 'top top',
       end: () => `+=${this.calculateScrollDistance()}`,
-      scrub: 0.3,
+      scrub: 0.12,
       pin: true,
       pinSpacing: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         if (this.destroyed) return;
-        // Strictly map 0% progress -> Frame 0, 100% progress -> Final Frame
-        const progress = Math.min(1, Math.max(0, self.progress));
-        const isNowScrolled = progress > 0.003;
-        if (this.hasScrolled !== isNowScrolled) {
-          this.zone.run(() => {
-            this.hasScrolled = isNowScrolled;
-          });
-        }
 
-        const target = Math.min(
-          this.TOTAL_FRAMES - 1,
-          Math.max(0, Math.round(progress * (this.TOTAL_FRAMES - 1)))
-        );
-        this.targetFrameIndex = target;
-        this.preloadWindow(target, 4, 10);
-      },
-      onLeave: () => {
-        // Guarantee final frame is rendered before page transitions to About section
-        if (this.destroyed) return;
-        this.zone.run(() => {
-          this.hasScrolled = true;
-        });
-        this.targetFrameIndex = this.TOTAL_FRAMES - 1;
-        this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
-        this.renderFrame(this.TOTAL_FRAMES - 1);
-      },
-      onEnterBack: () => {
-        // Guarantee final frame when scrolling back up from About section
-        if (this.destroyed) return;
-        this.zone.run(() => {
-          this.hasScrolled = true;
-        });
-        this.targetFrameIndex = this.TOTAL_FRAMES - 1;
-        this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
-        this.renderFrame(this.TOTAL_FRAMES - 1);
-      },
-      onLeaveBack: () => {
-        // Guarantee first frame when scrolling to the very top
-        if (this.destroyed) return;
-        this.zone.run(() => {
-          this.hasScrolled = false;
-        });
-        this.targetFrameIndex = 0;
-        this.currentInterpolatedFrame = 0;
-        this.renderFrame(0);
-      }
-    });
+          // If user intentionally scrolls while talk video is active, hand control smoothly back to scroll canvas
+          if ((this.isTalkPlaying || this.isTalkStarting) && Math.abs(window.scrollY - this.talkStartedScrollY) > 60) {
+            this.stopTalkVideo();
+          }
+
+          // Strictly map 0% progress -> Frame 0, 100% progress -> Final Frame
+          const progress = Math.min(1, Math.max(0, self.progress));
+          const isNowScrolled = progress > 0.002;
+          if (this.hasScrolled !== isNowScrolled) {
+            this.zone.run(() => {
+              this.hasScrolled = isNowScrolled;
+            });
+          }
+
+          const target = Math.min(
+            this.TOTAL_FRAMES - 1,
+            Math.max(0, Math.round(progress * (this.TOTAL_FRAMES - 1)))
+          );
+          this.targetFrameIndex = target;
+          this.preloadWindow(target, 6, 16);
+        },
+        onLeave: () => {
+          // Guarantee final frame is rendered before page transitions to About section
+          if (this.destroyed) return;
+          this.zone.run(() => {
+            this.hasScrolled = true;
+          });
+          this.targetFrameIndex = this.TOTAL_FRAMES - 1;
+          this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
+          this.lastRenderedIndex = this.TOTAL_FRAMES - 1;
+          this.renderFrame(this.TOTAL_FRAMES - 1);
+        },
+          onEnterBack: () => {
+            // Guarantee final frame when scrolling back up from About section
+            if (this.destroyed) return;
+            this.zone.run(() => {
+              this.hasScrolled = true;
+            });
+            this.targetFrameIndex = this.TOTAL_FRAMES - 1;
+            this.currentInterpolatedFrame = this.TOTAL_FRAMES - 1;
+            this.lastRenderedIndex = this.TOTAL_FRAMES - 1;
+            this.renderFrame(this.TOTAL_FRAMES - 1);
+          },
+            onLeaveBack: () => {
+              // Guarantee first frame when scrolling to the very top
+              if (this.destroyed) return;
+              this.zone.run(() => {
+                this.hasScrolled = false;
+              });
+              this.targetFrameIndex = 0;
+              this.currentInterpolatedFrame = 0;
+              this.lastRenderedIndex = 0;
+              this.renderFrame(0);
+            }
+      });
 
     ScrollTrigger.refresh();
   }
@@ -781,11 +755,23 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     if (!talk) return;
 
     talk.preload = 'auto';
-    talk.load();
+
+    this.talkPlayingHandler = () => {
+      if (this.destroyed) return;
+      this.zone.run(() => {
+        this.isTalkStarting = false;
+        this.isTalkPlaying = true;
+        this.hasPlayedTalkOnce = true;
+        this.talkButtonLabel = talk.muted ? 'STOP (MUTED)' : 'LISTENING...';
+      });
+    };
 
     this.talkEndedHandler = () => {
+      if (this.destroyed) return;
       this.zone.run(() => {
+        this.isTalkStarting = false;
         this.isTalkPlaying = false;
+        this.hasPlayedTalkOnce = true;
         this.talkButtonLabel = 'REPLAY INTRODUCTION';
       });
 
@@ -795,13 +781,46 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       });
     };
 
+    this.talkErrorHandler = () => {
+      if (this.destroyed) return;
+      this.zone.run(() => {
+        this.isTalkStarting = false;
+        this.isTalkPlaying = false;
+        this.talkButtonLabel = this.hasPlayedTalkOnce ? 'REPLAY INTRODUCTION' : 'TALK TO ME';
+      });
+    };
+
+    talk.addEventListener('playing', this.talkPlayingHandler);
     talk.addEventListener('ended', this.talkEndedHandler);
+    talk.addEventListener('error', this.talkErrorHandler);
   }
 
   // ── Talk Button Click Handler ───────────────────────────────────
   onTalkButtonClick(): void {
-    if (this.isTalkPlaying) return;
+    if (this.isTalkStarting) return;
+    if (this.isTalkPlaying) {
+      this.stopTalkVideo();
+      return;
+    }
     this.startTalkVideo();
+  }
+
+  // ── Stop Talk Video & Restore Portrait / Scroll Stage ───────────
+  private stopTalkVideo(): void {
+    const talk = this.talkVideoRef?.nativeElement;
+    if (talk && !talk.paused) {
+      talk.pause();
+    }
+
+    this.zone.run(() => {
+      this.isTalkStarting = false;
+      this.isTalkPlaying = false;
+      this.talkButtonLabel = this.hasPlayedTalkOnce ? 'REPLAY INTRODUCTION' : 'TALK TO ME';
+    });
+
+    this.zone.runOutsideAngular(() => {
+      this.renderFrame(this.lastRenderedIndex >= 0 ? this.lastRenderedIndex : 0);
+    });
   }
 
   // ── Start Talk Video ────────────────────────────────────────────
@@ -809,29 +828,60 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const talk = this.talkVideoRef?.nativeElement;
     if (!talk) return;
 
+    this.isTalkStarting = true;
     this.talkButtonLabel = 'STARTING...';
-    talk.currentTime = 0;
+    this.talkStartedScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+
+    if (talk.readyState >= 1 && talk.currentTime > 0.05) {
+      talk.currentTime = 0;
+    }
     talk.muted = false;
     talk.playbackRate = 1.0;
 
-    // Listen for the first frame actually playing before hiding canvas (prevents black flash)
-    talk.addEventListener('playing', () => {
-      this.zone.run(() => {
-        this.isTalkPlaying = true;
-        this.talkButtonLabel = 'LISTENING...';
-      });
-    }, { once: true });
+    const playPromise = talk.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if (this.destroyed) return;
+          this.zone.run(() => {
+            this.isTalkStarting = false;
+            this.isTalkPlaying = !talk.paused;
+            if (!talk.paused) {
+              this.hasPlayedTalkOnce = true;
+              this.talkButtonLabel = talk.muted ? 'STOP (MUTED)' : 'LISTENING...';
+            }
+          });
+        }).catch((err: DOMException) => {
+          if (this.destroyed) return;
 
-    talk.play().catch(err => {
-      console.warn('Playback error on talk video:', err);
-      talk.muted = true;
-      talk.play().catch(() => {
+          // Only mute if browser autoplay policy explicitly blocked unmuted playback
+          if (err && err.name === 'NotAllowedError') {
+            console.warn('Unmuted autoplay blocked; retrying muted:', err);
+            talk.muted = true;
+            talk.play().catch(() => {
+              this.zone.run(() => {
+                this.isTalkStarting = false;
+                this.isTalkPlaying = false;
+                this.talkButtonLabel = this.hasPlayedTalkOnce ? 'REPLAY INTRODUCTION' : 'TALK TO ME';
+              });
+            });
+          return;
+        }
+
+        // Restore clean clickable state on transient AbortError or playback error
+        if (err && err.name !== 'AbortError') {
+          console.warn('Playback error on talk video:', err);
+        }
         this.zone.run(() => {
+          this.isTalkStarting = false;
           this.isTalkPlaying = false;
-          this.talkButtonLabel = 'TALK TO ME';
+          this.talkButtonLabel = this.hasPlayedTalkOnce ? 'REPLAY INTRODUCTION' : 'TALK TO ME';
         });
       });
-    });
+    } else {
+      this.isTalkStarting = false;
+      this.isTalkPlaying = !talk.paused;
+      this.talkButtonLabel = this.isTalkPlaying ? 'LISTENING...' : 'TALK TO ME';
+    }
   }
 
   // ── Smooth Scroll Navigation ────────────────────────────────────

@@ -53,13 +53,16 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   @ViewChild('timelineFill') timelineFillRef!: ElementRef<HTMLElement>;
 
   private triggers: ScrollTrigger[] = [];
+  private gsapCtx: gsap.Context | null = null;
+  private cleanups: (() => void)[] = [];
+  private refreshTimers: ReturnType<typeof setTimeout>[] = [];
   private destroyed = false;
   private isBrowser: boolean;
 
   // ── Animated Numerical Stats ──────────────────────────────────────────
   readonly stats: HighlightStat[] = [
     { target: 3, suffix: '+', label: 'Years Experience', sublabel: 'Enterprise Frontend & UI Engineering', currentDisplay: 0 },
-    { target: 5, suffix: '+', label: 'Production Apps', sublabel: 'Scalable Web & Mobile Architectures', currentDisplay: 0 },
+    { target: 3, suffix: '+', label: 'Production Apps', sublabel: 'Scalable Web & Mobile Architectures', currentDisplay: 0 },
     { target: 100, suffix: '%', label: 'Clean Architecture', sublabel: 'Modular, Testable & Type-Safe Code', currentDisplay: 0 },
     { target: 60, suffix: ' FPS', label: 'Smooth Performance', sublabel: 'Optimized Animations & Web Vitals', currentDisplay: 0 }
   ];
@@ -67,67 +70,78 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   // ── Scroll-Driven Career Timeline ─────────────────────────────────────
   readonly milestones: TimelineMilestone[] = [
     {
-      period: '2024 — PRESENT',
+      period: 'OCT 2024 — PRESENT',
       dateRange: 'October 2024 — Present',
       role: 'Application Engineer',
       company: 'Datasirpi',
-      location: 'Chennai, India',
-      statusBadge: 'CURRENT ROLE · ENTERPRISE SYSTEMS',
+      location: 'Tirunelveli, Tamil Nadu, India',
+      statusBadge: 'CURRENT ROLE · BANKING, ENTERPRISE & MOBILE',
       isCurrent: true,
-      description: 'Spearheading core frontend architecture and building enterprise-grade Angular applications. Focused on engineering reusable design systems, reactive state flows, and mission-critical workflows with high reliability.',
+      description: 'Building enterprise banking, fintech, and B2B platforms across YAP Admin Portal / Zube Books, VOLT Admin Portal, and ProjectNext using Angular (v12–v19), React Native, TypeScript, and Micro Frontend architecture.',
       highlights: [
-        'Architected modular, scalable component libraries in Angular and TypeScript for multi-tenant applications',
-        'Engineered complex reactive state orchestrations using RxJS and modern Angular Signals',
-        'Optimized bundle size, lazy-loading strategies, and Core Web Vitals to sustain high-traffic performance',
-        'Collaborated directly with backend, DevOps, and UX designers to deliver polished, resilient features'
+        'Implemented Micro Frontend (MFE) architecture with Webpack Module Federation and Angular CLI on YAP Admin Portal / Zube Books, cutting build cycles by 30%',
+        'Led the Angular v12 to v19 migration on VOLT Admin Portal with zero downtime and built an accessible Storybook UI library cutting UI dev time by 35%',
+        'Reduced initial bundle payload by 25% via Lazy Loading & Code Splitting, integrated Azure Blob Storage receipt automation (~40% faster ops), and maintained >80% Jasmine/Karma coverage',
+        'Developed ProjectNext mobile screens in React Native & TypeScript with Context API, offline persistence, memoization, and 60fps virtualized lists across 5+ concurrent sites'
       ],
-      tags: ['Angular', 'TypeScript', 'RxJS', 'Signals', 'Clean Architecture', 'SCSS', 'REST APIs']
+      tags: ['Angular v12–v19', 'React Native', 'TypeScript', 'Micro Frontends', 'NgRx & RxJS', 'Storybook', 'Azure Blob', 'Jasmine & Karma']
     },
     {
-      period: '2023 — 2024',
+      period: 'MAY 2023 — SEP 2024',
       dateRange: 'May 2023 — September 2024',
       role: 'Junior Frontend Developer',
       company: 'Zoi Fintech Private Limited',
-      location: 'Tamil Nadu, India',
-      statusBadge: 'PRODUCTION FINTECH PLATFORMS',
+      location: 'Tirunelveli, Tamil Nadu, India',
+      statusBadge: 'WEALTH MANAGEMENT · REACT NATIVE',
       isCurrent: false,
-      description: 'Developed responsive user interfaces and integrated secure financial RESTful endpoints. Focused on precision implementation of Figma design systems, cross-browser compatibility, and seamless user interaction.',
+      description: 'Engineered responsive mobile interfaces for the Jade Wealth Management platform in React Native and JavaScript (ES6+), converting Figma wireframes into real-time financial dashboards.',
       highlights: [
-        'Built real-time financial dashboards and transaction interfaces with Angular, TypeScript, and responsive CSS',
-        'Engineered dynamic client-side form validations and secure authentication interceptors',
-        'Enhanced UI rendering performance across mobile, tablet, and high-DPI desktop viewports',
-        'Participated in agile sprints, peer code reviews, and continuous frontend deployment workflows'
+        'Converted Figma wireframes and interactive prototypes into responsive mobile UI screens in React Native and JavaScript (ES6+)',
+        'Integrated real-time REST APIs for live market telemetry and portfolio feeds, optimizing polling intervals to reduce UI refresh latency by 30%',
+        'Implemented client-side state management using Redux & Context API alongside secure JWT authentication, biometric login, and encrypted local storage',
+        'Built reusable, memoized components and conducted cross-device debugging across iOS and Android platforms'
       ],
-      tags: ['Angular', 'TypeScript', 'JavaScript', 'REST APIs', 'Tailwind CSS', 'Figma to Code', 'Git']
+      tags: ['React Native', 'JavaScript (ES6+)', 'Redux & Context API', 'REST APIs', 'JWT & Biometric Auth', 'Figma to Code', 'iOS & Android']
     }
   ];
 
   // ── Interactive Tech Stack Categories ─────────────────────────────────
   readonly skillCategories: SkillCategory[] = [
     {
-      domain: 'Core Frameworks & Languages',
+      domain: 'Frontend & Mobile Stack',
       icon: 'code',
-      description: 'Modern component-driven web frameworks, strictly typed languages, and reactive primitives.',
-      skills: ['Angular', 'TypeScript', 'JavaScript (ES6+)', 'React', 'React Native', 'Next.js']
+      description: 'Modern web and cross-platform mobile frameworks paired with strictly typed JavaScript.',
+      skills: ['Angular (v12–v19)', 'React.js', 'React Native', 'Next.js', 'TypeScript', 'JavaScript (ES6+)']
     },
     {
-      domain: 'State & Reactive Architecture',
+      domain: 'Angular, React & State Flow',
       icon: 'cpu',
-      description: 'Unidirectional data flows, complex async stream processing, and modular architecture.',
-      skills: ['RxJS', 'NgRx', 'Angular Signals', 'REST APIs', 'Micro Frontends']
+      description: 'Reactive state containers, modular component architecture, guards, hooks, and API security.',
+      skills: ['RxJS & NgRx', 'Redux & Context API', 'Reactive Forms & Guards', 'React Hooks & Router', 'Micro Frontend (MFE)', 'Webpack Module Federation']
     },
     {
-      domain: 'Styling & Design Systems',
+      domain: 'UI Systems, Styling & APIs',
       icon: 'layout',
-      description: 'Pixel-perfect responsive design, motion choreography, and fluid design systems.',
-      skills: ['HTML5', 'CSS3', 'SCSS', 'Tailwind CSS', 'Responsive Web Design', 'GSAP Animations']
+      description: 'Accessible component libraries, responsive styling, and high-throughput API integration.',
+      skills: ['HTML5 & CSS3', 'SCSS', 'Angular Material', 'Storybook Design Systems', 'REST APIs & Interceptors', 'JWT Authentication']
     },
     {
-      domain: 'Ecosystem, Testing & Tooling',
+      domain: 'Testing, DevOps & Delivery',
       icon: 'terminal',
-      description: 'Enterprise build systems, continuous integration, version control, and debugging tools.',
-      skills: ['Git & GitHub', 'npm / Vite / Webpack', 'Chrome DevTools', 'Jasmine & Karma', 'Agile / Scrum']
+      description: 'Automated TDD suites, CI/CD deployment pipelines, and agile engineering workflows.',
+      skills: ['Jasmine, Karma & Jest', 'React Testing Library', 'Git & GitHub', 'Azure DevOps & Jenkins', 'ArgoCD & Postman', 'Jira · Agile/Scrum']
     }
+  ];
+
+  // ── Seamless Horizontal Scrolling Skills Tracks ───────────────────────
+  readonly marqueeRowOne: string[] = [
+    ...this.skillCategories[0].skills,
+    ...this.skillCategories[1].skills
+  ];
+
+  readonly marqueeRowTwo: string[] = [
+    ...this.skillCategories[2].skills,
+    ...this.skillCategories[3].skills
   ];
 
   // ── Floating Orbital Badges ───────────────────────────────────────────
@@ -152,17 +166,34 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
     if (!this.isBrowser) return;
 
     this.zone.runOutsideAngular(() => {
-      // Small timeout to ensure DOM layout is completely settled
-      setTimeout(() => {
-        this.initAllAnimations();
-      }, 100);
+      // Wait a tick for initial layout, then refresh once Hero pin spacer settles
+      const t1 = setTimeout(() => {
+        if (!this.destroyed) {
+          this.initAllAnimations();
+        }
+      }, 120);
+      const t2 = setTimeout(() => {
+        if (!this.destroyed) ScrollTrigger.refresh();
+      }, 700);
+      const t3 = setTimeout(() => {
+        if (!this.destroyed) ScrollTrigger.refresh();
+      }, 1800);
+      this.refreshTimers.push(t1, t2, t3);
     });
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.refreshTimers.forEach(t => clearTimeout(t));
+    this.refreshTimers = [];
+    this.cleanups.forEach(fn => fn());
+    this.cleanups = [];
     this.triggers.forEach(trigger => trigger.kill());
     this.triggers = [];
+    if (this.gsapCtx) {
+      this.gsapCtx.revert();
+      this.gsapCtx = null;
+    }
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -173,7 +204,6 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
-      // Set all stats to target immediately for accessibility
       this.stats.forEach(s => s.currentDisplay = s.target);
       return;
     }
@@ -181,100 +211,147 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
     const container = this.aboutContainerRef?.nativeElement;
     if (!container) return;
 
-    this.initHeadlineMaskReveals(container);
-    this.initScrollTimelineProgress(container);
-    this.initMilestonesStagger(container);
-    this.initAnimatedCounters(container);
-    this.initTechCard3DTilt(container);
-    this.initOrbitalParallax(container);
+    this.gsapCtx = gsap.context(() => {
+      this.initIntroSequence(container);
+      this.initStatsSection(container);
+      this.initDeveloperStory(container);
+      this.initScrollTimelineProgress(container);
+      this.initMilestonesStagger(container);
+      this.initTechStackShowcase(container);
+      this.initClosingSection(container);
+      this.initOrbitalParallax(container);
+    }, container);
+
+    ScrollTrigger.refresh();
   }
 
-  /**
-   * 1. Character/Line Mask Entrance Animation
-   */
-  private initHeadlineMaskReveals(container: HTMLElement): void {
-    const maskElements = container.querySelectorAll('.mask-reveal-inner');
-    if (!maskElements.length) return;
+  /** Helper: Trigger a one-shot GSAP animation when section enters viewport */
+  private createScrollEntrance(
+    triggerEl: Element,
+    start: string,
+    armFn: () => void,
+    playFn: () => void
+  ): void {
+    armFn();
+    let hasPlayed = false;
+    const playOnce = () => {
+      if (this.destroyed || hasPlayed) return;
+      hasPlayed = true;
+      playFn();
+    };
 
-    const trigger = ScrollTrigger.create({
-      trigger: container.querySelector('.intro-hero-block'),
-      start: 'top 80%',
+    const st = ScrollTrigger.create({
+      trigger: triggerEl,
+      start,
       once: true,
-      onEnter: () => {
-        if (this.destroyed) return;
-        gsap.to(maskElements, {
-          yPercent: 0,
-          duration: 1.1,
-          stagger: 0.12,
-          ease: 'power3.out'
-        });
-      }
+      onEnter: playOnce
     });
-    this.triggers.push(trigger);
+    this.triggers.push(st);
+
+    // Safety check if already inside viewport on refresh
+    const rect = triggerEl.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.92 && rect.bottom > 0) {
+      playOnce();
+    }
   }
 
   /**
-   * 2. Progressive Scroll-Driven Timeline Progress Line
+   * 1. Section 1: Eyebrow Draw, Masked Headline Reveal & Lead Blurb
    */
-  private initScrollTimelineProgress(container: HTMLElement): void {
-    const timelineEl = container.querySelector('#experience');
-    const fillEl = this.timelineFillRef?.nativeElement;
-    if (!timelineEl || !fillEl) return;
+  private initIntroSequence(container: HTMLElement): void {
+    const heroBlock = container.querySelector('.intro-hero-block');
+    if (!heroBlock) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: timelineEl,
-      start: 'top 70%',
-      end: 'bottom 85%',
-      scrub: 0.6,
-      onUpdate: (self) => {
-        if (this.destroyed || !fillEl) return;
-        fillEl.style.transform = `scaleY(${self.progress})`;
-      }
-    });
-    this.triggers.push(trigger);
-  }
+    const eyebrowLine = heroBlock.querySelector('.eyebrow-accent-line');
+    const eyebrowText = heroBlock.querySelectorAll('.eyebrow-badge, .eyebrow-dot, .eyebrow-caption');
+    const maskElements = heroBlock.querySelectorAll('.mask-reveal-inner');
+    const leadWrapper = heroBlock.querySelector('.intro-lead-wrapper');
 
-  /**
-   * 3. Milestone Nodes Scroll Stagger & Active Glow
-   */
-  private initMilestonesStagger(container: HTMLElement): void {
-    const milestoneNodes = container.querySelectorAll('.milestone-article');
-    milestoneNodes.forEach((node) => {
-      const trigger = ScrollTrigger.create({
-        trigger: node as HTMLElement,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => {
-          if (this.destroyed) return;
-          node.classList.add('is-in-view');
-          gsap.fromTo(node,
-            { opacity: 0, y: 35 },
-            { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }
-          );
+    this.createScrollEntrance(
+      heroBlock,
+      'top 90%',
+      () => {
+        if (eyebrowLine) gsap.set(eyebrowLine, { scaleX: 0, transformOrigin: 'left center' });
+        if (eyebrowText.length) gsap.set(eyebrowText, { opacity: 0, x: -16 });
+        if (maskElements.length) gsap.set(maskElements, { yPercent: 105, opacity: 0, filter: 'blur(6px)' });
+        if (leadWrapper) gsap.set(leadWrapper, { opacity: 0, y: 26 });
+      },
+      () => {
+        const tl = gsap.timeline();
+        if (eyebrowLine) {
+          tl.to(eyebrowLine, { scaleX: 1, duration: 0.55, ease: 'power3.out' }, 0);
         }
-      });
-      this.triggers.push(trigger);
-    });
+        if (eyebrowText.length) {
+          tl.to(eyebrowText, { opacity: 1, x: 0, duration: 0.5, stagger: 0.06, ease: 'power2.out' }, 0.08);
+        }
+        if (maskElements.length) {
+          tl.to(maskElements, {
+            yPercent: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.95,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,filter'
+          }, 0.18);
+        }
+        if (leadWrapper) {
+          tl.to(leadWrapper, {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            ease: 'power2.out',
+            clearProps: 'transform'
+          }, 0.45);
+        }
+      }
+    );
   }
 
   /**
-   * 4. Animated Numerical Counters
+   * 2. Section 2: Staggered Stat Cards + Animated Counters
    */
-  private initAnimatedCounters(container: HTMLElement): void {
+  private initStatsSection(container: HTMLElement): void {
     const statsContainer = container.querySelector('.stats-strip-wrapper');
     if (!statsContainer) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: statsContainer,
-      start: 'top 85%',
-      once: true,
-      onEnter: () => {
-        if (this.destroyed) return;
-        this.stats.forEach((stat) => {
+    const cards = statsContainer.querySelectorAll('.stat-card');
+    const dividers = statsContainer.querySelectorAll('.stat-divider-line');
+
+    this.createScrollEntrance(
+      statsContainer,
+      'top 90%',
+      () => {
+        if (cards.length) gsap.set(cards, { opacity: 0, y: 42, scale: 0.94 });
+        if (dividers.length) gsap.set(dividers, { scaleX: 0, transformOrigin: 'left center' });
+      },
+      () => {
+        if (cards.length) {
+          gsap.to(cards, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.75,
+            stagger: 0.11,
+            ease: 'back.out(1.25)',
+            clearProps: 'transform'
+          });
+        }
+        if (dividers.length) {
+          gsap.to(dividers, {
+            scaleX: 1,
+            duration: 0.65,
+            stagger: 0.11,
+            delay: 0.2,
+            ease: 'power2.out'
+          });
+        }
+        this.stats.forEach((stat, idx) => {
           const counterObj = { val: 0 };
           gsap.to(counterObj, {
             val: stat.target,
-            duration: 2.2,
+            duration: 1.8,
+            delay: idx * 0.08,
             ease: 'power2.out',
             onUpdate: () => {
               this.zone.run(() => {
@@ -284,15 +361,249 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
           });
         });
       }
+    );
+  }
+
+  /**
+   * 3. Section 3: Developer Story Editorial Reveal + Interactive 3D Portrait
+   */
+  private initDeveloperStory(container: HTMLElement): void {
+    const storySection = container.querySelector('.developer-story-section');
+    if (!storySection) return;
+
+    const editorialItems = storySection.querySelectorAll(
+      '.story-editorial-col .cine-eyebrow, .story-heading, .prose-paragraph, .story-editorial-quote'
+    );
+    const portraitCard = storySection.querySelector<HTMLElement>('.portrait-frame-card');
+    const orbitalChips = storySection.querySelectorAll('.orbital-chip');
+
+    this.createScrollEntrance(
+      storySection,
+      'top 88%',
+      () => {
+        if (editorialItems.length) gsap.set(editorialItems, { opacity: 0, y: 28 });
+        if (portraitCard) gsap.set(portraitCard, { opacity: 0, y: 45, scale: 0.92, rotateY: -6 });
+        if (orbitalChips.length) gsap.set(orbitalChips, { opacity: 0, scale: 0.8 });
+      },
+      () => {
+        if (editorialItems.length) {
+          gsap.to(editorialItems, {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: 'power2.out',
+            clearProps: 'transform'
+          });
+        }
+        if (portraitCard) {
+          gsap.to(portraitCard, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            rotateY: 0,
+            duration: 0.95,
+            delay: 0.15,
+            ease: 'power3.out',
+            clearProps: 'transform'
+          });
+        }
+        if (orbitalChips.length) {
+          gsap.to(orbitalChips, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.09,
+            delay: 0.4,
+            ease: 'back.out(1.6)',
+            clearProps: 'transform'
+          });
+        }
+      }
+    );
+
+    // Interactive 3D tilt on Portrait Frame Card
+    if (portraitCard) {
+      const handleMove = (e: MouseEvent) => {
+        const rect = portraitCard.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width - 0.5;
+        const relY = (e.clientY - rect.top) / rect.height - 0.5;
+        portraitCard.style.transform = `perspective(1000px) rotateX(${(-relY * 7).toFixed(2)}deg) rotateY(${(relX * 7).toFixed(2)}deg) translateY(-6px) scale(1.01)`;
+      };
+      const handleLeave = () => {
+        portraitCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)';
+      };
+      portraitCard.addEventListener('mousemove', handleMove);
+      portraitCard.addEventListener('mouseleave', handleLeave);
+      this.cleanups.push(() => {
+        portraitCard.removeEventListener('mousemove', handleMove);
+        portraitCard.removeEventListener('mouseleave', handleLeave);
+      });
+    }
+  }
+
+  /**
+   * 4. Progressive Scroll-Driven Timeline Progress Line
+   */
+  private initScrollTimelineProgress(container: HTMLElement): void {
+    const timelineEl = container.querySelector('#experience');
+    const fillEl = this.timelineFillRef?.nativeElement;
+    if (!timelineEl || !fillEl) return;
+
+    const header = timelineEl.querySelector('.section-center-header');
+    if (header) {
+      this.createScrollEntrance(
+        header,
+        'top 90%',
+        () => gsap.set(header, { opacity: 0, y: 28 }),
+        () => gsap.to(header, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', clearProps: 'transform' })
+      );
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: timelineEl,
+      start: 'top 72%',
+      end: 'bottom 85%',
+      scrub: 0.35,
+      onUpdate: (self) => {
+        if (this.destroyed || !fillEl) return;
+        fillEl.style.transform = `scaleY(${self.progress})`;
+      }
     });
     this.triggers.push(trigger);
   }
 
   /**
-   * 5. Interactive 3D Tilt on Tech Stack Cards
+   * 5. Milestone Nodes Scroll Slide-In, Marker Pop & Tag Cascade
    */
-  private initTechCard3DTilt(container: HTMLElement): void {
-    const cards = container.querySelectorAll<HTMLElement>('.tech-domain-card');
+  private initMilestonesStagger(container: HTMLElement): void {
+    const milestoneNodes = container.querySelectorAll('.milestone-article');
+    milestoneNodes.forEach((node, idx) => {
+      const marker = node.querySelector('.milestone-marker-hub');
+      const bullets = node.querySelectorAll('.achievement-item');
+      const tags = node.querySelectorAll('.milestone-tag');
+      const slideX = window.innerWidth >= 860 ? (idx % 2 === 0 ? -42 : 42) : 0;
+
+      this.createScrollEntrance(
+        node,
+        'top 88%',
+        () => {
+          gsap.set(node, { opacity: 0, x: slideX, y: 28 });
+          if (marker) gsap.set(marker, { scale: 0.3, opacity: 0 });
+          if (bullets.length) gsap.set(bullets, { opacity: 0, x: -14 });
+          if (tags.length) gsap.set(tags, { opacity: 0, scale: 0.85, y: 8 });
+        },
+        () => {
+          node.classList.add('is-in-view');
+          const tl = gsap.timeline();
+          tl.to(node, {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform'
+          }, 0);
+          if (marker) {
+            tl.to(marker, {
+              scale: 1,
+              opacity: 1,
+              duration: 0.55,
+              ease: 'back.out(2)',
+              clearProps: 'transform'
+            }, 0.12);
+          }
+          if (bullets.length) {
+            tl.to(bullets, {
+              opacity: 1,
+              x: 0,
+              duration: 0.45,
+              stagger: 0.07,
+              ease: 'power2.out',
+              clearProps: 'transform'
+            }, 0.25);
+          }
+          if (tags.length) {
+            tl.to(tags, {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              duration: 0.35,
+              stagger: 0.04,
+              ease: 'back.out(1.4)',
+              clearProps: 'transform'
+            }, 0.42);
+          }
+        }
+      );
+    });
+  }
+
+  /**
+   * 6. Tech Stack Staggered Grid Reveal, Pill Cascade & Interactive 3D Tilt
+   */
+  private initTechStackShowcase(container: HTMLElement): void {
+    const skillsSection = container.querySelector('.skills-showcase-section');
+    if (!skillsSection) return;
+
+    const header = skillsSection.querySelector('.section-center-header');
+    const marquee = skillsSection.querySelector('.skills-marquee-showcase');
+    const grid = skillsSection.querySelector('.tech-domains-grid');
+    const cards = skillsSection.querySelectorAll<HTMLElement>('.tech-domain-card');
+
+    if (header) {
+      this.createScrollEntrance(
+        header,
+        'top 90%',
+        () => gsap.set(header, { opacity: 0, y: 28 }),
+        () => gsap.to(header, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', clearProps: 'transform' })
+      );
+    }
+
+    if (marquee) {
+      this.createScrollEntrance(
+        marquee,
+        'top 90%',
+        () => gsap.set(marquee, { opacity: 0, y: 24 }),
+        () => gsap.to(marquee, { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out', clearProps: 'transform' })
+      );
+    }
+
+    if (grid && cards.length) {
+      const pills = skillsSection.querySelectorAll('.interactive-tech-pill');
+      this.createScrollEntrance(
+        grid,
+        'top 88%',
+        () => {
+          gsap.set(cards, { opacity: 0, y: 44, scale: 0.94 });
+          if (pills.length) gsap.set(pills, { opacity: 0, y: 12, scale: 0.88 });
+        },
+        () => {
+          gsap.to(cards, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform'
+          });
+          if (pills.length) {
+            gsap.to(pills, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.45,
+              stagger: 0.03,
+              delay: 0.25,
+              ease: 'back.out(1.4)',
+              clearProps: 'transform'
+            });
+          }
+        }
+      );
+    }
+
     cards.forEach((card) => {
       const handleMouseMove = (e: MouseEvent) => {
         const rect = card.getBoundingClientRect();
@@ -315,11 +626,57 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
 
       card.addEventListener('mousemove', handleMouseMove);
       card.addEventListener('mouseleave', handleMouseLeave);
+      this.cleanups.push(() => {
+        card.removeEventListener('mousemove', handleMouseMove);
+        card.removeEventListener('mouseleave', handleMouseLeave);
+      });
     });
   }
 
   /**
-   * 6. Orbital Parallax on Floating Decorative Badges
+   * 7. Signature Closing Section Scale Reveal & Button Stagger
+   */
+  private initClosingSection(container: HTMLElement): void {
+    const closingCard = container.querySelector('.closing-card-container');
+    if (!closingCard) return;
+
+    const innerItems = closingCard.querySelectorAll(
+      '.cine-eyebrow, .closing-headline, .closing-description, .closing-buttons-hub .cine-btn'
+    );
+
+    this.createScrollEntrance(
+      closingCard,
+      'top 90%',
+      () => {
+        gsap.set(closingCard, { opacity: 0, y: 42, scale: 0.95 });
+        if (innerItems.length) gsap.set(innerItems, { opacity: 0, y: 20 });
+      },
+      () => {
+        gsap.to(closingCard, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.85,
+          ease: 'power3.out',
+          clearProps: 'transform'
+        });
+        if (innerItems.length) {
+          gsap.to(innerItems, {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            stagger: 0.09,
+            delay: 0.18,
+            ease: 'power2.out',
+            clearProps: 'transform'
+          });
+        }
+      }
+    );
+  }
+
+  /**
+   * 8. Orbital Parallax on Floating Decorative Badges
    */
   private initOrbitalParallax(container: HTMLElement): void {
     const floatingBadges = container.querySelectorAll<HTMLElement>('.orbital-chip');
