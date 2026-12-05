@@ -1,195 +1,809 @@
-/* 
-  Consistent Design System 
-  Radius: 16px (rounded-2xl)
-  Color: #0d9488 (Teal)
-  Spacing: 8px grid
-*/
+/* ═══════════════════════════════════════════════════════════════
+   PREMIUM CINEMATIC CONTACT COMPONENT STYLES
+   Theme: Pure Black (#000000) · Champagne Gold (#D6B477) · Emerald (#10B981)
+   Typography: Petrona (Editorial Serif) · Sora (Technical Sans)
+   ═══════════════════════════════════════════════════════════════ */
 
-/* Smooth Apparition Animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  opacity: 0;
-  /* Start hidden */
-}
-
-/* Stagger delays */
-.delay-100 {
-  animation-delay: 100ms;
-}
-
-.delay-200 {
-  animation-delay: 200ms;
-}
-
-.delay-300 {
-  animation-delay: 300ms;
-}
-
-.delay-400 {
-  animation-delay: 400ms;
-}
-
-/* 
-  INPUT STYLES 
-  Radius: 16px
-  Transition: Smooth teal glow
-*/
-.custom-input {
+:host {
+  display: block;
   width: 100%;
-  padding: 16px 20px;
-  /* Comfortable padding */
-  border-radius: 16px;
-  /* Strict 16px radius */
-  border: 1px solid transparent;
-  outline: none;
-  transition: all 0.3s ease;
-  font-size: 1rem;
+  background-color: #000000;
+  color: #F5F0E6;
+  font-family: 'Sora', sans-serif;
+  overflow-x: hidden;
+  position: relative;
 }
 
-/* Light Mode Input */
-:host-context(html:not(.dark)) .custom-input {
-  background-color: #f1f5f9;
-  /* Slate-100 */
-  color: #334155;
-  /* Slate-700 */
-  border: 1px solid #e2e8f0;
-  /* Slate-200 */
+.cine-contact-root {
+  position: relative;
+  width: 100%;
+  background-color: #000000;
+  padding: 6.5rem 1.5rem 4rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-:host-context(html:not(.dark)) .custom-input:focus {
-  background-color: #ffffff;
-  border-color: #0d9488;
-  /* Brand Teal */
-  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+/* ── Ambient Cinematic Lighting ──────────────────────────────── */
+.contact-ambient {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(140px);
+  z-index: 1;
+  opacity: 0.45;
 }
 
-/* Dark Mode Input (Glass) */
-:host-context(html.dark) .custom-input {
-  background-color: rgba(30, 41, 59, 0.5);
-  /* Slate-800/50 */
-  color: #f8fafc;
-  /* Slate-50 */
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  color-scheme: dark;
+.contact-ambient--top {
+  top: 0%;
+  left: 10%;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(6, 77, 64, 0.24) 0%, transparent 80%);
+  animation: contact-ambient-drift 12s ease-in-out infinite alternate;
 }
 
-:host-context(html.dark) .custom-input:focus {
-  background-color: rgba(30, 41, 59, 0.8);
-  border-color: #0d9488;
-  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+.contact-ambient--emerald {
+  bottom: 10%;
+  right: -5%;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 75%);
+  animation: contact-ambient-drift 14s ease-in-out infinite alternate-reverse;
 }
 
-/* Fix browser autofill white background override in dark mode */
-:host-context(html.dark) .custom-input:-webkit-autofill,
-:host-context(html.dark) .custom-input:-webkit-autofill:hover,
-:host-context(html.dark) .custom-input:-webkit-autofill:focus,
-:host-context(html.dark) .custom-input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
-  box-shadow: 0 0 0 1000px #1e293b inset !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  caret-color: #f8fafc;
-  border-color: rgba(255, 255, 255, 0.2) !important;
-  transition: background-color 5000s ease-in-out 0s;
+.contact-ambient--gold {
+  top: 40%;
+  right: 20%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(214, 180, 119, 0.1) 0%, transparent 65%);
+  animation: contact-ambient-drift 10s ease-in-out infinite alternate;
 }
 
-/* 
-  BUTTON STYLES
-  Radius: 16px
-  Color: #0d9488
-*/
-.btn-primary {
-  background-color: #0d9488;
-  color: white;
-  border-radius: 16px;
-  padding: 16px 32px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.3), 0 2px 4px -1px rgba(13, 148, 136, 0.15);
-  border: none;
-  cursor: pointer;
+@keyframes contact-ambient-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+    opacity: 0.38;
+  }
+
+  100% {
+    transform: translate3d(22px, -18px, 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+
+/* ── Main Layout Container ───────────────────────────────────── */
+.contact-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5.5rem;
+}
+
+.contact-split-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 4.5rem;
+  align-items: flex-start;
+}
+
+/* ── Left Column: Editorial & Info ───────────────────────────── */
+.contact-info-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.cine-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.eyebrow-accent-line {
+  display: inline-block;
+  width: 26px;
+  height: 1.5px;
+  background: #D6B477;
+}
+
+.eyebrow-badge {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #D6B477;
+  text-transform: uppercase;
+}
+
+.eyebrow-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(214, 180, 119, 0.45);
+}
+
+.eyebrow-caption {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: rgba(245, 240, 230, 0.58);
+  text-transform: uppercase;
+}
+
+.contact-main-headline {
+  font-family: 'Petrona', serif;
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #F5F0E6;
+  margin: 0 0 1.5rem 0;
+  letter-spacing: -0.02em;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(120deg, #F5E5C9 10%, #FFEBC2 40%, #D6B477 68%, #F5E5C9 95%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  animation: contact-gold-sweep 6s ease-in-out infinite;
+}
+
+@keyframes contact-gold-sweep {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+
+  50% {
+    background-position: 100% center;
+  }
+}
+
+.contact-support-text {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: rgba(245, 240, 230, 0.74);
+  margin: 0 0 2.25rem 0;
+  max-width: 580px;
+}
+
+/* Availability Card */
+.availability-status-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(6, 77, 64, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  border-radius: 14px;
+  padding: 0.9rem 1.4rem;
+  margin-bottom: 2.4rem;
+  max-width: fit-content;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+}
+
+.availability-status-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.availability-pulsing-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 12px #10B981;
+  flex-shrink: 0;
+  animation: pulseDot 2.2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 10px #10B981;
+  }
+
+  50% {
+    transform: scale(1.35);
+    opacity: 0.7;
+    box-shadow: 0 0 20px #10B981, 0 0 28px rgba(16, 185, 129, 0.45);
+  }
+}
+
+.availability-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.availability-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #10B981;
+  text-transform: uppercase;
+}
+
+.availability-detail {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #F5F0E6;
+}
+
+/* Contact Channels */
+.contact-channels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-bottom: 2.5rem;
+}
+
+.channel-item-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.channel-item-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(214, 180, 119, 0.08) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.channel-item-card:hover::after {
+  transform: translateX(100%);
+}
+
+.channel-item-card:hover {
+  background: rgba(214, 180, 119, 0.045);
+  border-color: rgba(214, 180, 119, 0.32);
+  transform: translateX(6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.channel-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: rgba(214, 180, 119, 0.1);
+  border: 1px solid rgba(214, 180, 119, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  color: #D6B477;
+  flex-shrink: 0;
+  transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
-.btn-primary:hover {
-  background-color: #0f766e;
-  /* Teal-700 */
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.4), 0 4px 6px -2px rgba(13, 148, 136, 0.2);
+.channel-item-card:hover .channel-icon-box {
+  transform: scale(1.06);
+  background: rgba(214, 180, 119, 0.18);
 }
 
-.btn-primary:active {
-  transform: translateY(0) scale(0.98);
+.channel-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-grow: 1;
+  min-width: 0;
 }
 
-/* Floating Label Animation Wrapper */
-.input-group {
-  position: relative;
-  margin-bottom: 8px;
+.channel-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(245, 240, 230, 0.48);
+  text-transform: uppercase;
 }
 
-.input-group label {
-  position: absolute;
-  left: 20px;
-  top: 18px;
-  color: #94a3b8;
-  /* Slate-400 */
-  pointer-events: none;
-  transition: 0.2s ease all;
-  background-color: transparent;
-  padding: 0 4px;
-}
 
-/* Float label when focused or valid */
-.custom-input:focus~label,
-.custom-input:not(:placeholder-shown)~label {
-  top: -10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #0d9488;
-  background-color: transparent;
-  /* Assuming container bg handles it, or text handles it */
-}
-
-/* Fix for label background in inputs */
-:host-context(html:not(.dark)) .custom-input:focus~label,
-:host-context(html:not(.dark)) .custom-input:not(:placeholder-shown)~label {
-  background-color: white;
-  /* Match light card */
-}
-
-:host-context(html.dark) .custom-input:focus~label,
-:host-context(html.dark) .custom-input:not(:placeholder-shown)~label {
-  background-color: #1e293b;
-  /* Match dark card */
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+  .channel-val-link,
+  .channel-val-static {
+    font-size: 0.94rem;
+    color: #F5F0E6;
+    text-decoration: none;
+    word-break: break-word;
+    transition: color 0.25s ease;
   }
 
-  to {
-    opacity: 1;
-  }
-}
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
-}
+  .channel-val-link:hover {
+    color: #D6B477;
+  }
+
+
+  .copy-email-btn {
+    background: rgba(214, 180, 119, 0.08);
+    border: 1px solid rgba(214, 180, 119, 0.28);
+    color: #D6B477;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    border-radius: 8px;
+    padding: 0.48rem 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+
+    .copy-email-btn:hover {
+      border-color: #D6B477;
+      background: rgba(214, 180, 119, 0.18);
+      transform: translateY(-1px);
+    }
+
+
+    .copy-email-btn.is-copied {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34D399;
+    }
+
+
+      /* Social Channels Row */
+      .social-channels-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+      }
+
+
+        .social-row-label {
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.2em;
+          color: rgba(245, 240, 230, 0.45);
+          text-transform: uppercase;
+          margin-right: 0.25rem;
+        }
+
+
+        .social-pill-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.55rem;
+          padding: 0.6rem 1.15rem;
+          border-radius: 100px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: #F5F0E6;
+          text-decoration: none;
+          font-size: 0.76rem;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+
+          .social-pill-btn:hover {
+            background: rgba(214, 180, 119, 0.14);
+            border-color: rgba(214, 180, 119, 0.45);
+            color: #D6B477;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(214, 180, 119, 0.18);
+          }
+
+
+          /* ── Right Column: Interactive Luxury Glass Form Card ────────── */
+          .contact-form-column {
+            position: relative;
+          }
+
+
+          .form-stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(155deg, rgba(20, 20, 20, 0.72) 0%, rgba(7, 15, 12, 0.78) 100%);
+            border: 1px solid rgba(214, 180, 119, 0.22);
+            border-radius: 24px;
+            padding: 2.8rem 2.4rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(6, 77, 64, 0.16);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+          }
+
+
+          .form-stage-card:hover {
+            border-color: rgba(214, 180, 119, 0.38);
+            box-shadow: 0 32px 72px rgba(0, 0, 0, 0.75), 0 0 42px rgba(6, 77, 64, 0.24);
+          }
+
+
+          .form-card-ambient {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
+                rgba(214, 180, 119, 0.12) 0%,
+                rgba(16, 185, 129, 0.04) 40%,
+                transparent 70%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+          }
+
+
+          .form-stage-card:hover .form-card-ambient {
+            opacity: 1;
+          }
+
+
+            .form-card-inner {
+              position: relative;
+              z-index: 2;
+            }
+
+
+            .form-inner-header {
+              margin-bottom: 2rem;
+            }
+
+
+              .form-title {
+                font-family: 'Petrona', serif;
+                font-size: 1.9rem;
+                font-weight: 700;
+                color: #F5F0E6;
+                margin: 0 0 0.45rem 0;
+              }
+
+
+              .form-subtitle {
+                font-size: 0.9rem;
+                line-height: 1.6;
+                color: rgba(245, 240, 230, 0.62);
+                margin: 0;
+              }
+
+
+              .interactive-cine-form {
+                display: flex;
+                flex-direction: column;
+                gap: 1.35rem;
+              }
+
+              .form-fields-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.2rem;
+              }
+
+              /* Floating Label Inputs */
+              .input-floating-group {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+              }
+
+                .cine-field-input {
+                  width: 100%;
+                  background: rgba(0, 0, 0, 0.48);
+                  border: 1px solid rgba(255, 255, 255, 0.12);
+                  border-radius: 12px;
+                  padding: 1.35rem 1rem 0.65rem 1rem;
+                  font-family: 'Sora', sans-serif;
+                  font-size: 0.92rem;
+                  color: #F5F0E6;
+                  box-sizing: border-box;
+                  outline: none;
+                  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+                }
+
+                  .cine-field-textarea {
+                    resize: vertical;
+                    min-height: 130px;
+                    padding-top: 1.55rem;
+                  }
+
+                  .cine-floating-label {
+                    position: absolute;
+                    top: 1.05rem;
+                    left: 1rem;
+                    font-family: 'Sora', sans-serif;
+                    font-size: 0.86rem;
+                    font-weight: 500;
+                    color: rgba(245, 240, 230, 0.52);
+                    pointer-events: none;
+                    transform-origin: left top;
+                    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                      color 0.22s ease,
+                      top 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+                  }
+
+                    .cine-field-input:focus+.cine-floating-label,
+                    .cine-field-input:not(:placeholder-shown)+.cine-floating-label {
+                      top: 0.45rem;
+                      transform: scale(0.76);
+                      color: #D6B477;
+                      letter-spacing: 0.06em;
+                    }
+
+                    .cine-field-input:focus {
+                      border-color: rgba(214, 180, 119, 0.65);
+                      background: rgba(0, 0, 0, 0.72);
+                      box-shadow: 0 0 20px rgba(214, 180, 119, 0.14);
+                    }
+
+                    .input-focus-border {
+                      position: absolute;
+                      left: 12px;
+                      right: 12px;
+                      bottom: 0;
+                      height: 2px;
+                      border-radius: 2px;
+                      background: linear-gradient(90deg, #D6B477, #10B981);
+                      transform: scaleX(0);
+                      transform-origin: center;
+                      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+                      pointer-events: none;
+                    }
+
+
+                    .cine-field-input:focus~.input-focus-border {
+                      transform: scaleX(1);
+                    }
+
+                      .input-floating-group.is-invalid .cine-field-input {
+                        border-color: rgba(239, 68, 68, 0.65);
+                      }
+
+                        .input-floating-group.is-invalid .cine-floating-label {
+                          color: #F87171;
+                        }
+
+                          .field-error-hint {
+                            margin-top: 0.38rem;
+                            font-size: 0.74rem;
+                            color: #F87171;
+                            padding-left: 0.25rem;
+                          }
+
+
+                          /* Submit Button with Shimmer Sweep */
+                          .cine-submit-btn {
+                            position: relative;
+                            overflow: hidden;
+                            width: 100%;
+                            margin-top: 0.4rem;
+                            padding: 1.05rem 1.75rem;
+                            background: linear-gradient(135deg, #EAD09B 0%, #D6B477 55%, #B8934A 100%);
+                            border: 1px solid rgba(255, 238, 200, 0.55);
+                            border-radius: 12px;
+                            color: #071510;
+                            font-family: 'Sora', sans-serif;
+                            font-size: 0.86rem;
+                            font-weight: 700;
+                            letter-spacing: 0.14em;
+                            text-transform: uppercase;
+                            cursor: pointer;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 0.75rem;
+                            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                            box-shadow: 0 10px 26px rgba(214, 180, 119, 0.26);
+                          }
+
+                            .cine-submit-btn::before {
+                              content: '';
+                              position: absolute;
+                              top: 0;
+                              left: -130%;
+                              width: 75%;
+                              height: 100%;
+                              background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+                              transform: skewX(-22deg);
+                              animation: contact-btn-sheen 4.6s ease-in-out infinite;
+                              pointer-events: none;
+                            }
+
+
+                            @keyframes contact-btn-sheen {
+
+                              0%,
+                              68% {
+                                left: -130%;
+                              }
+
+                                100% {
+                                  left: 165%;
+                                }
+                              }
+
+
+                              .cine-submit-btn svg {
+                                transition: transform 0.25s ease;
+                              }
+
+                              .cine-submit-btn:hover:not(:disabled) {
+                                transform: translateY(-2px);
+                                box-shadow: 0 14px 34px rgba(214, 180, 119, 0.38);
+                              }
+
+
+                              .cine-submit-btn:hover:not(:disabled) svg {
+                                transform: translate(2px, -2px);
+                              }
+
+                              .cine-submit-btn:disabled {
+                                opacity: 0.65;
+                                cursor: not-allowed;
+                              }
+
+                              .btn-spinner-ring {
+                                width: 18px;
+                                height: 18px;
+                                border: 2px solid rgba(0, 0, 0, 0.25);
+                                border-top-color: #000000;
+                                border-radius: 50%;
+                                animation: spin 0.8s linear infinite;
+                              }
+
+                              @keyframes spin {
+                                to {
+                                  transform: rotate(360deg);
+                                }
+                              }
+
+                              .form-feedback-alert {
+                                display: flex;
+                                align-items: center;
+                                gap: 0.75rem;
+                                padding: 0.9rem 1.15rem;
+                                border-radius: 12px;
+                                font-size: 0.85rem;
+                                line-height: 1.5;
+                                animation: alertSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+                              }
+
+                              @keyframes alertSlideIn {
+                                from {
+                                  opacity: 0;
+                                  transform: translateY(8px);
+                                }
+
+                                  to {
+                                    opacity: 1;
+                                    transform: translateY(0);
+                                  }
+                                }
+
+
+                                .feedback-alert--success {
+                                  background: rgba(16, 185, 129, 0.14);
+                                  border: 1px solid rgba(16, 185, 129, 0.38);
+                                  color: #34D399;
+                                }
+
+
+                              .feedback-alert--error {
+                                background: rgba(239, 68, 68, 0.14);
+                                border: 1px solid rgba(239, 68, 68, 0.38);
+                                color: #F87171;
+                              }
+
+
+                              /* ── Bottom Footer Signature ─────────────────────────────────── */
+                              .cine-portfolio-footer {
+                                border-top: 1px solid rgba(214, 180, 119, 0.16);
+                                padding-top: 2.25rem;
+                              }
+
+                              .footer-inner-content {
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                gap: 1.5rem;
+                                flex-wrap: wrap;
+                              }
+
+                              .footer-brand {
+                                display: flex;
+                                align-items: center;
+                                gap: 0.9rem;
+                              }
+
+                              .footer-monogram {
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                width: 34px;
+                                height: 34px;
+                                border-radius: 9px;
+                                background: rgba(214, 180, 119, 0.12);
+                                border: 1px solid rgba(214, 180, 119, 0.35);
+                                font-family: 'Sora', sans-serif;
+                                font-size: 0.78rem;
+                                font-weight: 800;
+                                letter-spacing: 0.06em;
+                                color: #D6B477;
+                              }
+
+
+                                .footer-tagline {
+                                  font-size: 0.82rem;
+                                  color: rgba(245, 240, 230, 0.65);
+                                }
+
+
+                                  .footer-meta-right {
+                                    display: flex;
+                                    align-items: center;
+                                  }
+
+                                .footer-copyright {
+                                  font-size: 0.78rem;
+                                  color: rgba(245, 240, 230, 0.45);
+                                }
+
+
+                                  /* ── Responsiveness & Reduced Motion ─────────────────────────── */
+                                  @media (max-width: 992px) {
+                                    .contact-split-grid {
+                                      grid-template-columns: 1fr;
+                                      gap: 3.5rem;
+                                    }
+                                  }
+
+
+                                  @media (max-width: 768px) {
+                                    .cine-contact-root {
+                                      padding: 4.5rem 1rem 3rem 1rem;
+                                    }
+
+
+                                      .form-stage-card {
+                                        padding: 2rem 1.4rem;
+                                      }
+
+
+                                        .form-fields-grid {
+                                          grid-template-columns: 1fr;
+                                        }
+
+
+                                      .footer-inner-content {
+                                        flex-direction: column;
+                                        align-items: flex-start;
+                                        gap: 1rem;
+                                      }
+                                    }
+
+                                              @media (prefers-reduced-motion: reduce) {
+
+                                                .contact-ambient,
+                                                .gold-gradient-text,
+                                                .availability-pulsing-dot,
+                                                .cine-submit-btn::before {
+                                                  animation: none !important;
+                                                }
+                                              }
