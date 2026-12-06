@@ -12,6 +12,7 @@
 }
 
 /* ── Main Fixed Header ────────────────────────────────────────── */
+
 .cinematic-header {
   position: fixed;
   top: 0;
@@ -19,7 +20,7 @@
   right: 0;
   z-index: 50;
   width: 100%;
-  padding: 1.1rem 3rem;
+  padding: 0.95rem clamp(1.5rem, 4vw, 4.25rem);
   box-sizing: border-box;
   background-color: transparent;
   border-bottom: 1px solid transparent;
@@ -32,8 +33,8 @@
 
 /* Scrolled state: Keep same padding so navbar never shifts or shrinks */
 .cinematic-header.is-scrolled {
-  padding: 1.1rem 3rem;
-  background-color: rgba(0, 0, 0, 0.82);
+  padding: 0.95rem clamp(1.5rem, 4vw, 4.25rem);
+  background-color: rgba(0, 0, 0, 0.84);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(214, 180, 119, 0.12);
@@ -41,11 +42,13 @@
 }
 
 .header-container {
-  max-width: 1560px;
+  max-width: 1520px;
+  min-height: 46px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
   width: 100%;
   pointer-events: auto;
 }
@@ -54,10 +57,11 @@
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.18rem;
+  height: 44px;
   text-decoration: none;
   cursor: pointer;
-  padding: 0.35rem 0.2rem;
+  padding: 0 0.25rem;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
   flex-shrink: 0;
@@ -68,12 +72,12 @@
 }
 
 .logo-mark {
-  font-family: 'Sora', sans-serif;
-  font-size: 1.35rem;
+  font-family: 'Petrona', serif;
+  font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   line-height: 1;
 }
 
@@ -84,7 +88,7 @@
 
 .logo-m {
   color: #D6B477;
-  font-weight: 700;
+  font-weight: 800;
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
@@ -100,7 +104,7 @@
   border-radius: 50%;
   display: inline-block;
   box-shadow: 0 0 8px rgba(214, 180, 119, 0.85);
-  margin-left: 1px;
+  margin-top: 9px;
 }
 
 
@@ -118,18 +122,23 @@
 }
 
 .nav-pill-list {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   margin: 0;
-  padding: 0.28rem 0.4rem;
+  padding: 0.3rem;
   list-style: none;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(214, 180, 119, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(214, 180, 119, 0.18);
   border-radius: 9999px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+}
+
+.nav-pill-list>li {
+  display: flex;
+  align-items: center;
 }
 
 .nav-pill-link {
@@ -137,15 +146,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 1.05rem;
+  height: 36px;
+  padding: 0 1.05rem;
+  box-sizing: border-box;
   border-radius: 9999px;
+  border: 1px solid transparent;
   text-decoration: none;
   font-family: 'Sora', sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  line-height: 1;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: rgba(245, 240, 230, 0.68);
+  white-space: nowrap;
+  color: rgba(245, 240, 230, 0.72);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
   cursor: pointer;
@@ -161,25 +175,12 @@
   color: #D6B477;
   background: rgba(214, 180, 119, 0.14);
   font-weight: 600;
-  border: 1px solid rgba(214, 180, 119, 0.3);
+  border-color: rgba(214, 180, 119, 0.35);
   box-shadow: 0 0 14px rgba(214, 180, 119, 0.18);
 }
 
 .nav-active-indicator {
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0);
-  width: 14px;
-  height: 1.5px;
-  background-color: #D6B477;
-  border-radius: 1px;
-  box-shadow: 0 0 6px #D6B477;
-  transition: transform 0.25s ease;
-}
-
-.nav-pill-link.active .nav-active-indicator {
-  transform: translateX(-50%) scaleX(1);
+  display: none;
 }
 
 /* ── Mobile Hamburger Toggle Button ──────────────────────────── */
@@ -326,7 +327,7 @@
   border-radius: 8px;
   text-decoration: none;
   color: rgba(245, 240, 230, 0.75);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -335,7 +336,7 @@
 }
 
 .drawer-nav-num {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
   color: #D6B477;
@@ -373,10 +374,16 @@
 }
 
 /* ── Responsive Media Queries ─────────────────────────────────── */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
+
   .cinematic-header,
   .cinematic-header.is-scrolled {
-    padding: 0.85rem 2rem;
+    padding: 0.85rem 1.75rem;
+  }
+
+  .nav-pill-link {
+    padding: 0 0.82rem;
+    font-size: 0.74rem;
   }
 }
 
@@ -392,6 +399,6 @@
 
   .cinematic-header,
   .cinematic-header.is-scrolled {
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem 1.25rem;
   }
 }
